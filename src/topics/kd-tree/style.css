@@ -1,0 +1,240 @@
+.kd-plot,
+.kd-state {
+  color: var(--ink, #192f36);
+}
+.kd-plot-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  overflow: visible;
+}
+.kd-domain {
+  fill: #fbfcf9;
+  stroke: #becbc8;
+  stroke-width: 1.2;
+}
+.kd-grid {
+  stroke: #dce4e1;
+  stroke-width: 0.7;
+  stroke-dasharray: 1 4;
+}
+.kd-ticks,
+.kd-site text,
+.kd-tree-node text {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.kd-ticks {
+  fill: #66736f;
+  font-size: 10px;
+}
+.kd-current-region {
+  fill: var(--blue, #315fd2);
+  fill-opacity: 0.09;
+  stroke: var(--blue, #315fd2);
+  stroke-width: 1.6;
+}
+.kd-splits {
+  stroke: #94a5a8;
+  stroke-width: 1.4;
+}
+.kd-active-split {
+  stroke: var(--blue, #315fd2);
+  stroke-width: 2;
+}
+.kd-query {
+  fill: var(--orange, #c36537);
+  fill-opacity: 0.13;
+  stroke: var(--orange, #c36537);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+  cursor: grab;
+  touch-action: none;
+}
+.kd-query:active {
+  cursor: grabbing;
+}
+.kd-plot-svg:has(.kd-query:active),
+.kd-plot-svg:has(.kd-handle:active) {
+  touch-action: none;
+}
+.kd-handle {
+  cursor: nesw-resize;
+  touch-action: none;
+}
+.kd-grip-dot {
+  fill: #fff;
+  stroke: var(--orange, #c36537);
+  stroke-width: 2;
+}
+.kd-site-dot {
+  fill: var(--ink, #192f36);
+  stroke: white;
+  stroke-width: 1.7;
+}
+.kd-site text {
+  fill: var(--ink, #192f36);
+  font-size: 12px;
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: #fafbf8;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.kd-reported .kd-site-dot {
+  fill: var(--blue, #315fd2);
+}
+.kd-reported text {
+  fill: var(--blue, #315fd2);
+}
+.kd-focus-ring {
+  fill: none;
+  stroke: var(--blue, #315fd2);
+  stroke-width: 2;
+}
+.kd-query:focus-visible,
+.kd-handle:focus-visible {
+  outline: 2px solid var(--blue, #315fd2);
+  outline-offset: 3px;
+}
+.kd-legend,
+.kd-legend span,
+.kd-metrics,
+.kd-controls,
+.kd-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.kd-legend {
+  padding: 0 0.8rem 0.65rem;
+  justify-content: center;
+  gap: 0.5rem 1.1rem;
+  color: var(--muted, #526260);
+  font-size: 0.8rem;
+}
+.kd-legend span {
+  gap: 0.38rem;
+}
+.kd-legend i {
+  width: 0.8rem;
+  height: 0.65rem;
+  display: inline-block;
+}
+.kd-key-query {
+  border: 1.5px dashed var(--orange, #c36537);
+  background: #fae5d9;
+}
+.kd-key-cell {
+  border: 1.5px solid var(--blue, #315fd2);
+  background: #e4eafa;
+}
+.kd-key-site {
+  background: var(--blue, #315fd2);
+  border-radius: 50%;
+  width: 0.55rem !important;
+  height: 0.55rem !important;
+}
+.kd-metrics {
+  gap: 0.6rem 1.1rem;
+  color: var(--muted, #526260);
+  font-size: 0.82rem;
+}
+.kd-metrics b {
+  color: var(--ink, #192f36);
+  font-family: ui-monospace, monospace;
+}
+.kd-state svg {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  display: block;
+  margin: 0.65rem 0 0.15rem;
+}
+.kd-connectors {
+  stroke: #bfcac7;
+  stroke-width: 1.1;
+}
+.kd-tree-node rect {
+  fill: #fff;
+  stroke: #bdcac7;
+}
+.kd-tree-node text {
+  fill: #394c50;
+  font-size: 9.3px;
+}
+.kd-tree-node.visited rect {
+  stroke: var(--blue, #315fd2);
+}
+.kd-tree-node.reported rect {
+  fill: var(--blue, #315fd2);
+  stroke: var(--blue, #315fd2);
+}
+.kd-tree-node.reported text {
+  fill: #fff;
+}
+.kd-tree-node.current rect {
+  stroke: var(--orange, #c36537);
+  stroke-width: 2.5;
+}
+.kd-output {
+  font-size: 0.84rem;
+  color: var(--muted, #526260);
+}
+.kd-output strong {
+  margin-left: 0.5rem;
+  color: var(--ink, #192f36);
+  font-family: ui-monospace, monospace;
+}
+.kd-controls {
+  align-items: flex-start;
+  gap: 0.55rem 1.1rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  width: 100%;
+}
+.kd-controls > label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.kd-controls select,
+.kd-fields input {
+  background: #fff;
+  border: 1px solid var(--line, #ccd4cf);
+  border-radius: 5px;
+  color: var(--ink, #192f36);
+  padding: 0.3rem 0.45rem;
+  font: inherit;
+}
+.kd-controls details {
+  padding: 0.24rem 0;
+}
+.kd-controls summary {
+  cursor: pointer;
+}
+.kd-fields {
+  gap: 0.35rem 0.65rem;
+  margin-top: 0.4rem;
+}
+.kd-fields label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.kd-fields input {
+  max-width: 4.4rem;
+}
+.kd-tip {
+  color: var(--muted, #526260);
+  font-size: 0.8rem;
+  flex-basis: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kd-tree-node rect,
+  .kd-site-dot {
+    transition:
+      fill 0.16s ease,
+      stroke 0.16s ease;
+  }
+}
