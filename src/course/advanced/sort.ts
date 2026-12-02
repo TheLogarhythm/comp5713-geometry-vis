@@ -15,7 +15,11 @@ function drawInstance(n: number, random: () => number): number[] {
   return Array.from({ length: n }, (_, i) => {
     const mode = random() < 0.21 ? 1 : 0
     const center = ((i * 37 + 15 + mode * 43) % 92) + 4
-    return Math.max(0, Math.min(100, center + (random() - 0.5) * (n <= 4 ? 16 : 32)))
+    // Truncate the support before sampling. Clamping a draw would create atoms at 0 and 100.
+    const halfWidth = n <= 4 ? 8 : 16
+    const lo = Math.max(0, center - halfWidth)
+    const hi = Math.min(100, center + halfWidth)
+    return lo + random() * (hi - lo)
   })
 }
 

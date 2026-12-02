@@ -1,4 +1,7 @@
 import type { CourseExample } from '../types'
+import { standaloneSource } from '../middle/source'
+import sharedTypes from '../types.ts?raw'
+import drawingHelpers from './draw.ts?raw'
 import { traceTree, traceANN } from './ann'
 import { tracePairs, traceSpanner } from './wspd'
 import { tracePath } from './paths'
@@ -13,6 +16,18 @@ import spacingSource from './spacing.ts?raw'
 import crustSource from './crust.ts?raw'
 import sortSource from './sort.ts?raw'
 export { chapters } from './chapters'
+
+// The diagram trace, its geometric helpers and type declarations travel together.
+const diagramTypes = sharedTypes.split('export interface CourseExample')[0]
+function displayedSource(entry: string, implementation: string, ...dependencies: string[]) {
+  return standaloneSource(
+    '// Try ' + entry + "('simple') or " + entry + "('challenge').",
+    implementation,
+    ...dependencies,
+    drawingHelpers,
+    diagramTypes,
+  )
+}
 
 export const examples: CourseExample[] = [
   {
@@ -29,7 +44,7 @@ export const examples: CourseExample[] = [
       'partition sites at the horizontal and vertical midlines',
       'bypass every unary chain; visit the occupied children',
     ],
-    source: treeSource + '\n\n' + annSource,
+    source: displayedSource('traceTree', annSource, treeSource),
     run: traceTree,
     actionLabel: 'Next branching cell',
     notes: [
@@ -59,7 +74,7 @@ export const examples: CourseExample[] = [
       'test its representative; enqueue its occupied children',
       'stop when D ≤ (1 + ε) · min pending box distance',
     ],
-    source: treeSource + '\n\n' + annSource,
+    source: displayedSource('traceANN', annSource, treeSource),
     run: traceANN,
     actionLabel: 'Next bound check',
     notes: [
@@ -89,7 +104,7 @@ export const examples: CourseExample[] = [
       'if box gap ≥ c · larger box diagonal: emit cluster pair',
       'otherwise split the larger bound and compare its children',
     ],
-    source: treeSource + '\n\n' + wspdSource,
+    source: displayedSource('tracePairs', wspdSource, treeSource),
     run: tracePairs,
     actionLabel: 'Next accepted pair',
     notes: [
@@ -119,7 +134,7 @@ export const examples: CourseExample[] = [
       'connect one representative from each accepted cluster',
       'measure shortest paths and compare with direct distances',
     ],
-    source: treeSource + '\n\n' + wspdSource,
+    source: displayedSource('traceSpanner', wspdSource, treeSource),
     run: traceSpanner,
     actionLabel: 'Next cluster bridge',
     notes: [
@@ -151,7 +166,7 @@ export const examples: CourseExample[] = [
       'settle the lowest-cost unsettled vertex; relax outgoing edges',
       'trace predecessors from destination to source',
     ],
-    source: pathSource,
+    source: displayedSource('tracePath', pathSource),
     run: tracePath,
     actionLabel: 'Next path',
     notes: [
@@ -180,7 +195,7 @@ export const examples: CourseExample[] = [
       'partition the edge at all ellipse crossings',
       'sample each band piece at pitch ≤ εL/(2ⁱ⁺¹·6k)',
     ],
-    source: spacingSource,
+    source: displayedSource('traceSpacing', spacingSource),
     run: traceSpacing,
     actionLabel: 'Next sampled band',
     notes: [
@@ -212,7 +227,7 @@ export const examples: CourseExample[] = [
       'for each degree-one vertex in N: add the nearest strictly obtuse neighbor',
       'return the union and check against the sampled circles',
     ],
-    source: crustSource,
+    source: displayedSource('traceCrust', crustSource),
     run: traceCrust,
     actionLabel: 'Next completion edge',
     notes: [
@@ -244,7 +259,7 @@ export const examples: CourseExample[] = [
       'append the value to the reached bucket',
       'sort each bucket and concatenate in interval order',
     ],
-    source: sortSource,
+    source: displayedSource('traceSorting', sortSource),
     run: traceSorting,
     actionLabel: 'Next placed value',
     notes: [

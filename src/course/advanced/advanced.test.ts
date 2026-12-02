@@ -36,6 +36,22 @@ test('quadtree leaves partition the input; every remaining internal node branche
   }
 })
 
+test('the default quadtree encloses translated sites; incompatible supplied bounds fail early', () => {
+  const points = [
+    { x: -260, y: -200 },
+    { x: -250, y: -200 },
+    { x: -245, y: -220 },
+  ]
+  const root = compressedTree(points)
+  assert.ok(root.children.length >= 2)
+  const justOver128 = 128 + 128 * Number.EPSILON
+  const nearPower = compressedTree([{ x: 0, y: 0 }, { x: justOver128, y: 128 }])
+  assert.ok(nearPower.box.side >= justOver128)
+  const q = { x: -254, y: -201 }
+  assert.equal(approximate(points, q, 0).distance, Math.min(...points.map((p) => norm(p, q))))
+  assert.throws(() => compressedTree(points, { x: 0, y: 0, side: 128 }), /enclosing every site/)
+})
+
 test('ANN bounds every answer, including exact queries and a challenge with an actual accuracy tradeoff', () => {
   for (const level of cases) {
     const ps = sites(level)

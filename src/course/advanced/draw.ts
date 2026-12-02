@@ -1,6 +1,5 @@
-import type { Mark } from '../types'
+import type { Mark, Tone } from '../types'
 export type Point = { x: number; y: number }
-export type Tone = NonNullable<Mark['tone']>
 export type Case = 'simple' | 'challenge'
 export type Edge = [number, number]
 

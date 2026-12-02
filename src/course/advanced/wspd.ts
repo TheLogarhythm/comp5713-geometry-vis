@@ -14,14 +14,14 @@ import {
 import { sites, compressedTree, type Node } from './tree.ts'
 
 type Pair = [Node, Node]
-type Box = { x: number; y: number; w: number; h: number }
-function bounds(n: Node, sites: Point[]): Box {
+type TightBounds = { x: number; y: number; w: number; h: number }
+function bounds(n: Node, sites: Point[]): TightBounds {
   const ps = n.indices.map((i) => sites[i])
   const x = Math.min(...ps.map((p) => p.x)),
     y = Math.min(...ps.map((p) => p.y))
   return { x, y, w: Math.max(...ps.map((p) => p.x)) - x, h: Math.max(...ps.map((p) => p.y)) - y }
 }
-function gap(a: Box, b: Box) {
+function gap(a: TightBounds, b: TightBounds) {
   return Math.hypot(
     Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w),
     Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h),

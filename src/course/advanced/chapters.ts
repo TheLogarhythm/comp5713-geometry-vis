@@ -37,8 +37,8 @@ export const chapters: Chapter[] = [
         title: 'Why the dimension appears in the bound',
         pages: '2',
         body: [
-          'The lecture bounds the search by O(h/ε²) in two dimensions for a compressed tree of height h. In fixed dimension d the packing factor becomes O(1/εᵈ). A modified tree can give logarithmic height.',
-          'The browser keeps a sorted list of pending cells for inspection. Its comparisons and trace snapshots add overhead to the geometric cell count.',
+          'For 0 < ε < 1, the lecture bounds the cell visits by O(h/ε²) in two dimensions for a compressed tree of height h (counting levels). In fixed dimension d the packing factor becomes O(1/εᵈ). A modified tree can give logarithmic height.',
+          'The example explicitly sorts its frontier and stores subtree membership lists and replay frames. The node and cell-visit bounds describe the geometric structure and search; these additional operations have their own costs.',
         ],
         proof:
           'Consider the search radius at its last iteration. Relevant cells intersect the search disk and contain representatives whose distances had prevented stopping. Interior-disjoint cells at the relevant scale consume Ω(ε²R²) area each inside an O(R²) disk. Charging remaining cells along ancestor chains introduces the factor h.',
@@ -53,7 +53,7 @@ export const chapters: Chapter[] = [
         title: 'One pair represents many connections',
         pages: '1',
         body: [
-          'A c-WSPD covers each ordered pair of distinct sites exactly once with a cluster pair (A,B), and d(A,B) ≥ c max{diam A, diam B}. Cluster distance is the minimum distance between their members. Reversing a cluster pair covers the opposite orientation.',
+          'For c ≥ 1, a c-WSPD covers each ordered pair of distinct sites exactly once with a cluster pair (A,B), and d(A,B) ≥ c max{diam A, diam B}. Cluster distance is the minimum distance between their members. Reversing a cluster pair covers the opposite orientation.',
           'A representative edge can serve many endpoint pairs when the clusters are small compared with their separation. This trades a complete Euclidean graph for a sparse one with bounded stretch.',
         ],
       },
@@ -81,7 +81,7 @@ export const chapters: Chapter[] = [
         title: 'Build a Euclidean spanner',
         pages: '2–3',
         body: [
-          'A t-spanner has a graph path of length at most t‖x − y‖ for every pair x,y, with Euclidean edge weights. Choose c = 4(1 + ε)/ε and connect one representative from each cluster in every accepted pair.',
+          'A t-spanner has a graph path of length at most t‖x − y‖ for every pair x,y, with Euclidean edge weights. For ε > 0 choose c = 4(1 + ε)/ε and connect one representative from each cluster in every accepted pair.',
         ],
         proof:
           'For x∈A and y∈B, let a,b be the representatives. Separation gives ‖xa‖,‖by‖ ≤ ‖xy‖/c. Induct on endpoint distance to bound paths x→a and b→y. Combining those paths with ab costs at most ‖xy‖ + (2 + ε)(‖xa‖ + ‖by‖), which is at most (1 + ε)‖xy‖ for the chosen c.',
@@ -97,7 +97,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'A triangulated free region can contain polygonal obstacles. In triangle f, a compact convex set Bf contains the origin in its interior and describes displacements achievable in one unit of time. The cost from p to q is the smallest λ ≥ 0 with q − p in λBf.',
-          'The gauge satisfies the triangle inequality and can distinguish forward from reverse travel. The direct chord minimizes cost within a face. On a shared edge, take the smaller of the two incident-face costs. With a radius-1/ρ disk inside Bf and Bf inside the unit disk, ‖pq‖ ≤ cost(pq) ≤ ρ‖pq‖.',
+          'The gauge satisfies the triangle inequality and can distinguish forward from reverse travel. When one face gauge prices every segment, a direct chord minimizes travel cost by the triangle inequality. On a shared edge, take the smaller of the two incident-face costs. With a radius-1/ρ disk inside Bf and Bf inside the unit disk, ‖pq‖ ≤ cost(pq) ≤ ρ‖pq‖.',
         ],
         proof:
           'Replacing a chord qr by ps changes the endpoint contributions by at most ρ(‖pq‖ + ‖rs‖). This follows by routing through q and r with the face gauge; the same estimate holds for two links along one boundary edge.',
@@ -106,7 +106,7 @@ export const chapters: Chapter[] = [
         title: 'Restrict an approximately optimal path',
         pages: '1–2',
         body: [
-          'A k-link path has at most k links, each a triangle chord or an edge-contained segment. Let n be the number of triangulation vertices, k ≥ 2n − 4 and L the Euclidean geodesic length between source and destination. The approximation benchmark is the cheapest admissible k-link path.',
+          'A k-link path has at most k links, each a triangle chord or an edge-contained segment. Let n be the number of triangulation vertices, k ≥ 2n − 4 and L the Euclidean geodesic length between source and destination. Use triangulation vertices as endpoints (split a containing face if needed). The benchmark is the infimum of the costs of admissible k-link paths.',
           'For 0 < ε < 1, a path within 1 + ε/3 of the k-link infimum has cost at most 4ρL/3. It lies inside the ellipse with the endpoints as foci and sum of focal distances at most 4ρL/3.',
         ],
         proof:
@@ -160,7 +160,7 @@ export const chapters: Chapter[] = [
         pages: '2–3',
         body: [
           'Local feature size is 1-Lipschitz, so |f(p) − f(q)| ≤ ‖p − q‖. A disk meeting more than one local curve arc must reach the medial axis. These properties bound the distance between adjacent samples by [2ε/(1 − ε)] min{f(p), f(q)}.',
-          'A chord joining adjacent samples makes an angle at most arcsin(ε/(1 − ε)) with a tangent direction at its endpoint.',
+          'In the reconstruction regime 0 < ε < 1/3, a chord joining adjacent samples makes an angle at most arcsin(ε/(1 − ε)) with a tangent direction at its endpoint.',
         ],
         proof:
           'Distance to a fixed set is 1-Lipschitz by the triangle inequality. For adjacent samples, examine the intervening curve at a perpendicular bisector. Its nearby sample, the sampling inequality and Lipschitz continuity bound chord length. The two empty tangent medial balls trap the chord inside a cone, which gives the angle bound.',
@@ -169,7 +169,7 @@ export const chapters: Chapter[] = [
         title: 'Why the obtuse neighbor is the other neighbor',
         pages: '3',
         body: [
-          'For ε < 1/3, NN-Crust connects precisely the adjacent samples. First-pass edges are short enough to stay within the local arc. At a site with one known neighbor, the other true neighbor makes an eligible obtuse angle.',
+          'For an ε-sample with 0 < ε < 1/3, NN-Crust connects precisely the adjacent samples. First-pass edges are short enough to stay within the local arc. At a site with one known neighbor, the other true neighbor makes an eligible obtuse angle.',
         ],
         proof:
           'A shorter nonadjacent candidate would force a small centered ball to meet multiple curve arcs, violating the medial-axis bound. The two adjacent chords make angle at least π − 2 arcsin(ε/(1 − ε)), which exceeds π/2 in this regime. The union therefore contains the two correct incident edges at each site.',
@@ -185,7 +185,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'Each coordinate xᵢ is drawn independently from its own fixed but unknown distribution. Training uses independent instances from this product distribution. Let Hₛ be the entropy of the permutation induced by sorting the labeled coordinates.',
-          'The expected comparison-model lower bound is Ω(n + Hₛ). A self-improving algorithm spends extra time during training, then aims for this bound in its operation phase. Use distinct values or a consistent symbolic rule for ties.',
+          'Identifying the permutation requires at least Hₛ binary comparisons on average. Reading and emitting n items also costs Ω(n) time, so the expected time lower bound is Ω(n + Hₛ). A self-improving algorithm spends extra time during training, then aims for this bound in its operation phase. Assume distinct keys, or order equal numerical values by their input indices consistently in training and operation.',
         ],
       },
       {
@@ -211,7 +211,7 @@ export const chapters: Chapter[] = [
         pages: '2',
         body: [
           'If Hᵢ is the entropy of xᵢ’s bucket, the weighted search trees use O(1 + Hᵢ) comparisons in expectation after favorable training. Concentration controls frequent buckets, while rare buckets can afford a logarithmic-depth search.',
-          'The lecture’s algorithm uses O(n) training instances and O(n² log n) training time. With probability at least 1 − 1/n over training, expected operation time is O(n + Hₛ). The small example uses an exact dynamic program for optimal ordered trees, which has higher training cost.',
+          'The lecture’s algorithm uses O(n) training instances and O(n² log n) training time. With probability at least 1 − 1/n over training, expected operation time is O(n + Hₛ). The example instead uses an O(n³) dynamic program for each of n optimal ordered trees, giving O(n⁴) training time.',
         ],
         proof:
           'The independent coordinates give joint bucket entropy ΣHᵢ. Given the output permutation, merge the sorted instance and the thresholds with O(n) comparisons to recover all bucket indices. Hence ΣHᵢ ≤ Hₛ + O(n). Adding expected bucket sorting and scanning gives the stated bound.',

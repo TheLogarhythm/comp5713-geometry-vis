@@ -30,12 +30,48 @@ export function sites(level: Case): Point[] {
   return (level === 'simple' ? easy : hard).map(([x, y]) => ({ x, y }))
 }
 
-export function compressedTree(points: Point[], initial: Box = { x: 0, y: 0, side: 128 }): Node {
-  if (!points.length || new Set(points.map((p) => p.x + ',' + p.y)).size !== points.length)
-    throw new Error('Use nonempty, distinct sites.')
+function enclosingSquare(points: Point[]): Box {
+  let xmin = points[0].x,
+    xmax = xmin,
+    ymin = points[0].y,
+    ymax = ymin
+  for (const p of points) {
+    xmin = Math.min(xmin, p.x)
+    xmax = Math.max(xmax, p.x)
+    ymin = Math.min(ymin, p.y)
+    ymax = Math.max(ymax, p.y)
+  }
+  const span = Math.max(xmax - xmin, ymax - ymin)
+  const dyadic = span === 0 ? 1 : 2 ** Math.ceil(Math.log2(span))
+  const side = dyadic < span ? 2 * dyadic : dyadic
+  // Align with the dyadic grid when possible; straddling a grid boundary is valid.
+  const origin = (lo: number, hi: number) => {
+    const aligned = Math.floor(lo / side) * side
+    return Number.isFinite(aligned) && aligned + side >= hi ? aligned : lo
+  }
+  return { x: origin(xmin, xmax), y: origin(ymin, ymax), side }
+}
+
+export function compressedTree(points: Point[], initial?: Box): Node {
+  if (
+    !points.length ||
+    points.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y)) ||
+    new Set(points.map((p) => p.x + ',' + p.y)).size !== points.length
+  )
+    throw new Error('Use nonempty, distinct, finite sites.')
+  const root = initial ?? enclosingSquare(points)
+  const right = root.x + root.side,
+    bottom = root.y + root.side
+  if (
+    !(root.side > 0) ||
+    ![root.x, root.y, right, bottom].every(Number.isFinite) ||
+    points.some((p) => p.x < root.x || p.x > right || p.y < root.y || p.y > bottom)
+  )
+    throw new RangeError('The root must be a finite square enclosing every site.')
   function build(indices: number[], box: Box, depth: number, skipped: number): Node {
     if (indices.length === 1) return { indices, box, children: [], depth, skipped }
     const half = box.side / 2
+    if (half === 0) throw new RangeError('These sites cannot be separated at this precision.')
     const groups: number[][] = [[], [], [], []]
     for (const i of indices) {
       const quadrant = Number(points[i].x >= box.x + half) + 2 * Number(points[i].y >= box.y + half)
@@ -58,7 +94,7 @@ export function compressedTree(points: Point[], initial: Box = { x: 0, y: 0, sid
   }
   return build(
     points.map((_, i) => i),
-    initial,
+    root,
     0,
     0,
   )
