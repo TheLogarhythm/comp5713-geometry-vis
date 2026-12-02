@@ -52,8 +52,8 @@ export default function Home() {
             Course <em>map</em>
           </h1>
           <p>
-            An interactive companion to computational geometry. Explore the lectures and step
-            through the algorithms.
+            Explore algorithms from the Fall 2026 computational geometry course taught by{' '}
+            <a href="https://www.cse.ust.hk/~scheng/">Professor Siu-Wing Cheng</a>.
           </p>
           <div className="hero-actions">
             <button className="primary" onClick={() => scrollToId('lectures')}>

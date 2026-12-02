@@ -241,6 +241,10 @@ button:disabled {
   max-width: 395px;
   margin: 0;
 }
+.hero-copy p a {
+  color: inherit;
+  text-underline-offset: 0.16em;
+}
 .hero-actions {
   display: flex;
   align-items: center;
