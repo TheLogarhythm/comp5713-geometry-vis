@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { snippetDiagnostics } from './snippetDiagnostics'
 
 const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 
@@ -30,6 +31,7 @@ test('every example runs both cases, reaches its final state and displays its so
 }) => {
   test.setTimeout(240000)
   const errors: string[] = []
+  const sources = new Map<string, string>()
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/#/examples')
   await expect(page.locator('.index-row').first()).toBeVisible()
@@ -60,7 +62,11 @@ test('every example runs both cases, reaches its final state and displays its so
       await expect(page.locator('.example-pseudo [aria-current="step"]')).toHaveCount(1)
       await expect(page.getByRole('button', { name: 'Next step', exact: true })).toBeDisabled()
       await page.getByRole('tab', { name: 'TypeScript' }).click()
-      await expect(page.locator('.example-real-code')).toContainText(/function|const|class/)
+      const source = page.locator('.example-real-code')
+      await expect(source).toContainText(/function|const|class/)
+      if (test.info().project.name === 'desktop') {
+        sources.set(href.split('/').at(-1) + '-' + mode + '.ts', await source.innerText())
+      }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         href + ' ' + mode + ' exceeds viewport',
@@ -68,6 +74,7 @@ test('every example runs both cases, reaches its final state and displays its so
     }
   }
   expect(errors).toEqual([])
+  if (sources.size) expect(snippetDiagnostics(sources)).toEqual([])
 })
 
 test('old exercise bookmarks select the matching case and canonical URL', async ({ page }) => {

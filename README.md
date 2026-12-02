@@ -1,5 +1,7 @@
 # Computational Geometry Vis
 
+[Open the course map](https://thelogarhythm.github.io/comp5713-geometry-vis/)
+
 An English-language companion to 19 HKUST COMP5713 lectures, with 30 interactive examples. Each lecture has an annotated reading guide, proof ideas and page references to the original course note. The exercise index links the 26 review and 14 companion exercises to their chapters.
 
 ## Run locally
