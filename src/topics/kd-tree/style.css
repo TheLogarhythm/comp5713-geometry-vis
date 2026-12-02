@@ -10,12 +10,12 @@
   overflow: visible;
 }
 .kd-domain {
-  fill: #fbfcf9;
-  stroke: #becbc8;
+  fill: var(--paper);
+  stroke: var(--axis);
   stroke-width: 1.2;
 }
 .kd-grid {
-  stroke: #dce4e1;
+  stroke: var(--line);
   stroke-width: 0.7;
   stroke-dasharray: 1 4;
 }
@@ -25,7 +25,7 @@
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .kd-ticks {
-  fill: #66736f;
+  fill: var(--muted);
   font-size: 10px;
 }
 .kd-current-region {
@@ -35,7 +35,7 @@
   stroke-width: 1.6;
 }
 .kd-splits {
-  stroke: #94a5a8;
+  stroke: var(--axis);
   stroke-width: 1.4;
 }
 .kd-active-split {
@@ -63,13 +63,13 @@
   touch-action: none;
 }
 .kd-grip-dot {
-  fill: #fff;
+  fill: var(--surface);
   stroke: var(--orange, #c36537);
   stroke-width: 2;
 }
 .kd-site-dot {
   fill: var(--ink, #192f36);
-  stroke: white;
+  stroke: var(--paper);
   stroke-width: 1.7;
 }
 .kd-site text {
@@ -77,7 +77,7 @@
   font-size: 12px;
   font-weight: 650;
   paint-order: stroke;
-  stroke: #fafbf8;
+  stroke: var(--paper);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -123,11 +123,11 @@
 }
 .kd-key-query {
   border: 1.5px dashed var(--orange, #c36537);
-  background: #fae5d9;
+  background: color-mix(in srgb, var(--orange) 13%, var(--paper));
 }
 .kd-key-cell {
   border: 1.5px solid var(--blue, #315fd2);
-  background: #e4eafa;
+  background: color-mix(in srgb, var(--blue) 9%, var(--paper));
 }
 .kd-key-site {
   background: var(--blue, #315fd2);
@@ -152,15 +152,15 @@
   margin: 0.65rem 0 0.15rem;
 }
 .kd-connectors {
-  stroke: #bfcac7;
+  stroke: var(--axis);
   stroke-width: 1.1;
 }
 .kd-tree-node rect {
-  fill: #fff;
-  stroke: #bdcac7;
+  fill: var(--surface);
+  stroke: var(--axis);
 }
 .kd-tree-node text {
-  fill: #394c50;
+  fill: var(--ink);
   font-size: 9.3px;
 }
 .kd-tree-node.visited rect {
@@ -171,7 +171,7 @@
   stroke: var(--blue, #315fd2);
 }
 .kd-tree-node.reported text {
-  fill: #fff;
+  fill: var(--accent-ink);
 }
 .kd-tree-node.current rect {
   stroke: var(--orange, #c36537);
@@ -200,7 +200,7 @@
 }
 .kd-controls select,
 .kd-fields input {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line, #ccd4cf);
   border-radius: 5px;
   color: var(--ink, #192f36);

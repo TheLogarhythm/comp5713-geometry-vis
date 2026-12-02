@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import type { LabId } from './catalog'
+import './artwork.css'
 
 export function Mark() {
   return (
@@ -234,7 +235,7 @@ const kdSites: Site[] = [
 
 export function Thumbnail({ id }: { id: LabId }) {
   const uid = useId()
-  const accent = id === 'hull' ? '#2e6e84' : id === 'kd-tree' ? '#3d785e' : '#a55e3a'
+  const accent = 'var(--art-edge)'
   return (
     <svg
       className={'thumbnail ' + id}
@@ -255,15 +256,15 @@ export function Thumbnail({ id }: { id: LabId }) {
               .slice(0, 7)
               .map((p) => p.join(','))
               .join(' ')}
-            fill="#9ec5d1"
+            fill="var(--art-wash)"
             fillOpacity=".34"
             stroke={accent}
             strokeWidth="1.9"
           />
-          <path d="M59 94 91 46 175 24 253 42" stroke="#23667e" strokeWidth="2.6" fill="none" />
+          <path d="M59 94 91 46 175 24 253 42" stroke="var(--art-strong)" strokeWidth="2.6" fill="none" />
           <path
             d="m175 24 36 45 42-27"
-            stroke="#c77546"
+            stroke="var(--art-alternate)"
             strokeDasharray="4 4"
             fill="none"
             strokeWidth="1.5"
@@ -274,8 +275,8 @@ export function Thumbnail({ id }: { id: LabId }) {
               cx={x}
               cy={y}
               r={i < 7 ? 3.8 : 3}
-              fill={i === 8 ? '#c17850' : i < 7 ? accent : '#8aa6ac'}
-              stroke="#f4faf9"
+              fill={i === 8 ? 'var(--art-alternate)' : i < 7 ? accent : 'var(--art-muted)'}
+              stroke="var(--art-outline)"
               strokeWidth="1.1"
             />
           ))}
@@ -294,14 +295,14 @@ export function Thumbnail({ id }: { id: LabId }) {
             y="44"
             width="96"
             height="59"
-            fill="#9ec7ab"
+            fill="var(--art-wash)"
             fillOpacity=".5"
             stroke={accent}
             strokeWidth="1.8"
             strokeDasharray="5 3"
           />
           {kdSites.map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r="3.5" fill={accent} stroke="#f0f5ed" strokeWidth="1" />
+            <circle key={i} cx={x} cy={y} r="3.5" fill={accent} stroke="var(--art-outline)" strokeWidth="1" />
           ))}
           <rect x="247.5" y="99.5" width="7" height="7" rx=".7" fill={accent} />
         </>
@@ -311,7 +312,7 @@ export function Thumbnail({ id }: { id: LabId }) {
             cx={flipCircle.cx}
             cy={flipCircle.cy}
             r={flipCircle.r}
-            fill="#e6b493"
+            fill="var(--art-wash)"
             fillOpacity=".14"
             stroke={accent}
             strokeDasharray="4 4"
@@ -319,17 +320,17 @@ export function Thumbnail({ id }: { id: LabId }) {
           />
           <path
             d="M115 86 138 23 203 44 182 106Z"
-            fill="#e4b99b"
+            fill="var(--art-wash)"
             fillOpacity=".25"
             stroke={accent}
             strokeWidth="1.9"
             strokeLinejoin="round"
           />
-          <path d="M115 86 203 44" stroke="#ab613a" strokeWidth="2.4" />
-          <path d="M138 23 182 106" stroke="#9c725b" strokeDasharray="4 4" />
+          <path d="M115 86 203 44" stroke="var(--art-strong)" strokeWidth="2.4" />
+          <path d="M138 23 182 106" stroke="var(--art-alternate)" strokeDasharray="4 4" />
           {flipSites.map(([x, y], i) => (
             <g key={i}>
-              <circle cx={x} cy={y} r="3.8" fill={accent} stroke="#fff0e7" />
+              <circle cx={x} cy={y} r="3.8" fill={accent} stroke="var(--art-outline)" />
               <text
                 x={x + (i === 0 ? -14 : 7)}
                 y={y - 3}

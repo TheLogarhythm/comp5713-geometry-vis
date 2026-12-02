@@ -9,7 +9,7 @@
   overflow: hidden;
 }
 .df-axes path {
-  stroke: #aab9b9;
+  stroke: var(--axis);
   stroke-width: 0.8;
   fill: none;
 }
@@ -21,7 +21,7 @@
   font-style: italic;
 }
 .df-axes text {
-  fill: #657675;
+  fill: var(--muted);
   font-size: 14px;
 }
 .df-region {
@@ -57,7 +57,7 @@
 }
 .df-vertex {
   fill: var(--ink, #243632);
-  stroke: white;
+  stroke: var(--paper);
   stroke-width: 1.7;
 }
 .df-mobile-site {
@@ -85,7 +85,7 @@
 .df-site text {
   font-size: 20px;
   paint-order: stroke;
-  stroke: #fcfbf7;
+  stroke: var(--paper);
   stroke-width: 3.5px;
   stroke-linejoin: round;
   pointer-events: none;
@@ -142,7 +142,7 @@
   align-items: center;
 }
 .df-controls select {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line, #c5cfca);
   border-radius: 0.4rem;
   color: var(--ink, #243632);

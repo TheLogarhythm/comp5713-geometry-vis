@@ -55,13 +55,13 @@
 .lab-code-card,
 .lab-state {
   min-width: 0;
-  background: #fffefa;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
 }
 .lab-stage {
-  background: #fafbf7;
+  background: var(--paper);
 }
 .lab-playback {
   padding: 1rem clamp(0.85rem, 2vw, 1.45rem);
@@ -105,7 +105,7 @@
   background: linear-gradient(
     to right,
     var(--blue) 0 var(--progress),
-    #dce3df var(--progress) 100%
+    var(--axis) var(--progress) 100%
   );
   border-radius: 10px;
 }
@@ -119,7 +119,7 @@
 }
 .lab-time-row input::-moz-range-track {
   height: 4px;
-  background: #dce3df;
+  background: var(--axis);
 }
 .lab-time-row input::-moz-range-progress {
   height: 4px;
@@ -156,22 +156,22 @@
 }
 .lab-step-btn {
   width: 39px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
 }
 .lab-play-btn {
   width: 84px;
   background: var(--ink);
-  color: white;
+  color: var(--accent-ink);
   border: 1px solid var(--ink);
 }
 .lab-play-btn:hover:enabled {
   background: var(--blue);
 }
 .lab-step-btn:hover:enabled {
-  background: #eef3ef;
-  border-color: #a6b9b8;
+  background: var(--hover);
+  border-color: var(--axis);
 }
 .lab-transport button:disabled {
   opacity: 0.38;
@@ -187,7 +187,7 @@
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: white;
+  background: var(--surface);
   font: inherit;
   cursor: pointer;
   padding: 0.3rem 0.15rem 0.3rem 0.35rem;
@@ -195,7 +195,7 @@
 .lab-inputs {
   padding: 0.85rem clamp(0.85rem, 2vw, 1.45rem);
   border-top: 1px solid var(--line);
-  background: #f6f7f2;
+  background: var(--surface-soft);
 }
 .lab-side {
   min-width: 0;
@@ -207,7 +207,7 @@
   justify-content: space-between;
   gap: 0.4rem;
   border-bottom: 1px solid var(--line);
-  background: #f7f8f3;
+  background: var(--surface-soft);
   padding: 0 0.8rem;
 }
 .lab-tabs {
@@ -263,7 +263,7 @@
   overflow-wrap: anywhere;
 }
 .lab-line-number {
-  color: #687b7c;
+  color: var(--muted);
   text-align: center;
   user-select: none;
   font:
@@ -271,7 +271,7 @@
     monospace;
 }
 .lab-pseudo .lab-active-line {
-  background: #e5efec;
+  background: var(--hover);
   border-left-color: var(--blue);
 }
 .lab-active-line .lab-line-number {
@@ -279,16 +279,16 @@
   font-weight: bold;
 }
 .lab-token-keyword {
-  color: #165f73;
+  color: var(--blue);
   font-weight: 600;
 }
 .lab-token-comment {
-  color: #607673;
+  color: var(--muted);
   font-style: italic;
 }
 .lab-token-literal,
 .lab-token-number {
-  color: #965020;
+  color: var(--orange);
 }
 .lab-real-code {
   margin: 0;

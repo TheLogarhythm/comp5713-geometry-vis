@@ -110,7 +110,7 @@ export default function HullPlot({ sites, selected, step, select, move, remove }
         </desc>
         <defs>
           <pattern id={pattern} x="21" y="7" width="33" height="33" patternUnits="userSpaceOnUse">
-            <circle cx="0.9" cy="0.9" r="0.85" fill="#cad2d4" />
+            <circle cx="0.9" cy="0.9" r="0.85" fill="var(--line)" />
           </pattern>
         </defs>
         <rect width="600" height="395" fill={`url(#${pattern})`} />

@@ -10,12 +10,12 @@
   overflow: visible;
 }
 .hull-axes {
-  stroke: #aab4b8;
+  stroke: var(--axis);
   stroke-width: 0.8;
 }
 .hull-axes text {
   stroke: none;
-  fill: #667277;
+  fill: var(--muted);
   font:
     12px ui-monospace,
     monospace;
@@ -65,7 +65,7 @@
 .hull-site text {
   fill: var(--ink);
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 3px;
   stroke-linejoin: round;
   font:
@@ -74,7 +74,7 @@
   pointer-events: none;
 }
 .hull-dot {
-  fill: #fff;
+  fill: var(--paper);
   stroke: var(--ink);
   stroke-width: 2.2px;
   transition:
@@ -83,12 +83,12 @@
 }
 .hull-site.on-chain .hull-dot {
   fill: var(--blue);
-  stroke: white;
+  stroke: var(--paper);
   stroke-width: 1.7px;
 }
 .hull-site.active .hull-dot {
   fill: var(--orange);
-  stroke: white;
+  stroke: var(--paper);
 }
 .hull-halo {
   fill: color-mix(in srgb, var(--orange) 14%, transparent);
@@ -144,7 +144,7 @@
   min-height: 34px;
   color: var(--ink);
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   border-radius: 6px;
   padding: 4px 9px;
   cursor: pointer;

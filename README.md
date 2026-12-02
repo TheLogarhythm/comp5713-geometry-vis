@@ -13,6 +13,8 @@ npm run dev
 
 Open the local address printed by Vite. To serve the production build, run `npm run build` followed by `npm run preview`.
 
+The sun and moon control in the header switches between light and dark appearances. The first visit follows your system setting. An explicit choice is saved in the current browser and applies across all labs.
+
 ## Explore
 
 | Lab | Try it | Exercise |

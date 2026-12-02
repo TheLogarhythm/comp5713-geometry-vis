@@ -6,6 +6,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './app/global.css'
 import { Icon, Mark } from './app/Artwork'
+import AppearanceToggle from './app/AppearanceToggle'
 import { labs } from './app/catalog'
 import Home from './app/Home'
 import Exercises from './app/Exercises'
@@ -62,6 +63,7 @@ function App() {
               Exercises
             </a>
           </nav>
+          <AppearanceToggle />
         </div>
       </header>
       {isMap ? (

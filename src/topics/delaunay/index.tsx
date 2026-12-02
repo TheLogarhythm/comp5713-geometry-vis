@@ -151,7 +151,7 @@ function Diagram({
             height={scale / 2}
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="1" cy="1" r="1" fill="#b9c4c6" />
+            <circle cx="1" cy="1" r="1" fill="var(--line)" />
           </pattern>
         </defs>
         <rect x="0" y="0" width="600" height="336" fill="url(#df-dots)" />
