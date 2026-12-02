@@ -1,4 +1,4 @@
-.thumbnail.hull {
+.thumbnail.convex-hull {
   background: #deebec;
   --art-edge: #2e6e84;
   --art-wash: #9ec5d1;
@@ -22,7 +22,7 @@
   --art-outline: #fff0e7;
 }
 
-[data-theme='dark'] .thumbnail.hull {
+[data-theme='dark'] .thumbnail.convex-hull {
   background: #203641;
   --art-edge: #96cadd;
   --art-wash: #487a8c;

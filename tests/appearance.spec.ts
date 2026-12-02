@@ -36,7 +36,7 @@ test('a fresh visit uses the system appearance and remembers a keyboard override
 
 test('switching to dark preserves the edited hull and playback position', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.goto('/#/lab/hull')
+  await page.goto('/#/examples/convex-hull')
   await expectAppearance(page, 'light')
 
   await page.getByRole('button', { name: 'Add point' }).click()

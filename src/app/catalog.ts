@@ -1,13 +1,13 @@
-export type LabId = 'hull' | 'kd-tree' | 'delaunay'
-export const labs: {
-  id: LabId
+export type ExampleId = 'convex-hull' | 'kd-tree' | 'delaunay'
+export const examples: {
+  id: ExampleId
   lecture: string
   title: string
   method: string
   question: string
 }[] = [
   {
-    id: 'hull',
+    id: 'convex-hull',
     lecture: '01',
     title: '2D Convex Hull',
     method: 'Monotone chain',
@@ -44,7 +44,7 @@ type Lecture = {
   title: string
   file: string
   idea: string
-  lab?: LabId
+  example?: ExampleId
 }
 export const lectures: Lecture[] = [
   {
@@ -53,7 +53,7 @@ export const lectures: Lecture[] = [
     title: 'Planar convex hulls',
     file: '1-cv.pdf',
     idea: 'A turn test tells you whether the middle of three sites can remain on a convex chain. Trace the upper and lower chains separately.',
-    lab: 'hull',
+    example: 'convex-hull',
   },
   {
     number: 2,
@@ -75,7 +75,7 @@ export const lectures: Lecture[] = [
     title: 'k-d trees',
     file: '4-kd.pdf',
     idea: 'Alternate the splitting coordinate. A rectangle query can discard a disjoint cell and report every site in a contained cell.',
-    lab: 'kd-tree',
+    example: 'kd-tree',
   },
   {
     number: 5,
@@ -118,7 +118,7 @@ export const lectures: Lecture[] = [
     title: 'Delaunay triangulation I',
     file: '11-del.pdf',
     idea: 'Join sites whose Voronoi cells share an edge. An empty circumdisk characterizes each Delaunay triangle in general position.',
-    lab: 'delaunay',
+    example: 'delaunay',
   },
   {
     number: 12,
@@ -126,7 +126,7 @@ export const lectures: Lecture[] = [
     title: 'Delaunay triangulation II',
     file: '12-del2.pdf',
     idea: 'Insert a site into the current triangulation, then test nearby edges and restore the local Delaunay condition.',
-    lab: 'delaunay',
+    example: 'delaunay',
   },
   {
     number: 13,
@@ -186,8 +186,8 @@ export const lectures: Lecture[] = [
   },
 ]
 
-export type Exercise = { id: string; title: string; group: number; hint: string; lab?: LabId }
-type Entry = [string, number, string, LabId?]
+export type Exercise = { id: string; title: string; group: number; hint: string; example?: ExampleId }
+type Entry = [string, number, string, ExampleId?]
 const review: Entry[] = [
   [
     'Divide-and-conquer hull',
@@ -327,7 +327,7 @@ const companion: Entry[] = [
     'Trace both monotone chains',
     0,
     'For A(0,0), B(1,3), C(2,1), D(3,4), E(4,0), predict the upper stack just before D is pushed.',
-    'hull',
+    'convex-hull',
   ],
   [
     'Closed rectangles and sweep ties',
@@ -397,11 +397,11 @@ const companion: Entry[] = [
   ],
 ]
 export const exercises: Exercise[] = [review, companion].flatMap((list, set) =>
-  list.map(([title, group, hint, lab], i) => ({
+  list.map(([title, group, hint, example], i) => ({
     id: set ? 'E' + (i + 1) : 'Review ' + String(i + 1).padStart(2, '0'),
     title,
     group,
     hint,
-    lab,
+    example,
   })),
 )

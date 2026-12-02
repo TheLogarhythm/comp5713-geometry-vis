@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { groups, labs, lectures } from './catalog'
+import { groups, examples, lectures } from './catalog'
 import { HeroPlot, Icon, Thumbnail } from './Artwork'
 
 const shortGroups = [
@@ -46,7 +46,7 @@ export default function Home() {
   const queryField = useRef<HTMLInputElement>(null)
   const needle = search.trim().toLowerCase()
   const rows = lectures.filter((l) =>
-    [two(l.number), l.title, groups[l.group], l.file, l.idea, l.lab, practice[l.number]]
+    [two(l.number), l.title, groups[l.group], l.file, l.idea, l.example, practice[l.number]]
       .join(' ')
       .toLowerCase()
       .includes(needle),
@@ -80,8 +80,8 @@ export default function Home() {
             <button className="primary" onClick={() => scrollToId('lectures')}>
               Browse lectures <Icon name="book" size={16} />
             </button>
-            <button className="plain" onClick={() => scrollToId('labs')}>
-              Explore labs <Icon name="arrow" size={16} />
+            <button className="plain" onClick={() => scrollToId('examples')}>
+              Explore examples <Icon name="arrow" size={16} />
             </button>
           </div>
         </div>
@@ -97,17 +97,17 @@ export default function Home() {
           </button>
         ))}
       </nav>
-      <section className="lab-index" id="labs" aria-labelledby="labs-title">
+      <section className="example-index" id="examples" aria-labelledby="examples-title">
         <div className="section-head">
           <div>
-            <h2 id="labs-title">Interactive labs</h2>
+            <h2 id="examples-title">Interactive examples</h2>
             <p>Change the input, follow each decision, and inspect the code.</p>
           </div>
-          <span className="section-meta">3 labs</span>
+          <span className="section-meta">3 examples</span>
         </div>
-        <div className="lab-cards">
-          {labs.map((l) => (
-            <a className={'lab-card card-' + l.id} key={l.id} href={'#/lab/' + l.id}>
+        <div className="example-cards">
+          {examples.map((l) => (
+            <a className={'example-card card-' + l.id} key={l.id} href={'#/examples/' + l.id}>
               <div className="card-art">
                 <Thumbnail id={l.id} />
               </div>
@@ -171,9 +171,9 @@ export default function Home() {
                           <p>{l.idea}</p>
                           <span className="source-ref">Course note · {l.file}</span>
                           <div className="reading-links">
-                            {l.lab && (
-                              <a href={'#/lab/' + l.lab}>
-                                Open lab <Icon name="arrow" size={13} />
+                            {l.example && (
+                              <a href={'#/examples/' + l.example}>
+                                Open example <Icon name="arrow" size={13} />
                               </a>
                             )}
                             {practice[l.number] && (

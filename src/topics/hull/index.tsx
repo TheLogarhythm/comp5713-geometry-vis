@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Lab } from '../../player/Lab'
+import { Example } from '../../player/Example'
 import { hullTrace } from './algorithm'
 import type { Site } from './algorithm'
 import source from './algorithm.ts?raw'
@@ -136,7 +136,7 @@ export default function Hull() {
   ]
 
   return (
-    <Lab
+    <Example
       title="2D Convex Hull"
       lecture="Lecture 01"
       question="Which points stay on the upper chain?"

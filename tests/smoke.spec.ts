@@ -21,28 +21,28 @@ async function expectViewportFits(page: Page) {
   )
 }
 
-test('the default route opens the English course map with live labs', async ({ page }) => {
+test('the default route opens the English course map with live examples', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { name: /course map/i }).first()).toBeVisible()
-  for (const lab of ['hull', 'kd-tree', 'delaunay']) {
-    await expect(page.locator('a[href="#/lab/' + lab + '"]').first()).toBeVisible()
+  for (const example of ['convex-hull', 'kd-tree', 'delaunay']) {
+    await expect(page.locator('a[href="#/examples/' + example + '"]').first()).toBeVisible()
   }
   await expectViewportFits(page)
 })
 
 for (const [route, title] of [
-  ['hull', '2D Convex Hull'],
+  ['convex-hull', '2D Convex Hull'],
   ['kd-tree', 'k-d Tree Range Search'],
   ['delaunay', 'Delaunay edge flip'],
 ]) {
   test(title + ' links from the map and replays in both directions', async ({ page }) => {
     await page.goto('/')
     await page
-      .locator('a[href="#/lab/' + route + '"]')
+      .locator('a[href="#/examples/' + route + '"]')
       .first()
       .click()
-    await expect(page).toHaveURL(new RegExp('#/lab/' + route + '$'))
+    await expect(page).toHaveURL(new RegExp('#/examples/' + route + '$'))
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
     await expectViewportFits(page)
     const timeline = page.getByRole('slider', { name: 'Timeline' })
@@ -70,14 +70,14 @@ test('exercise search links Companion E9 to its exact geometric configuration', 
   await expect(page.getByRole('status')).toHaveText(/1 exercise matching/)
   await expectViewportFits(page)
   await row.click()
-  await page.getByRole('link', { name: 'Open Delaunay flip lab' }).click()
+  await page.getByRole('link', { name: 'Open Delaunay flip example' }).click()
   await expect(page.getByRole('heading', { name: 'Delaunay edge flip', exact: true })).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Preset', exact: true })).toHaveValue('0')
   await expect(page.getByRole('group', { name: /Point D at \(0, 1\)/ })).toBeVisible()
 })
 
 test('a square keeps its diagonal and moving D reveals the new test outcome', async ({ page }) => {
-  await page.goto('/#/lab/delaunay')
+  await page.goto('/#/examples/delaunay')
   await page
     .getByRole('combobox', { name: 'Preset', exact: true })
     .selectOption({ label: 'Cocircular square' })
@@ -91,7 +91,7 @@ test('a square keeps its diagonal and moving D reveals the new test outcome', as
 })
 
 test('a query for the entire k-d tree reports every site', async ({ page }) => {
-  await page.goto('/#/lab/kd-tree')
+  await page.goto('/#/examples/kd-tree')
   await page.getByLabel('Query preset').selectOption({ label: 'All sites' })
   const timeline = page.getByRole('slider', { name: 'Timeline' })
   await timeline.press('End')
@@ -106,7 +106,7 @@ test('a query for the entire k-d tree reports every site', async ({ page }) => {
 })
 
 test('the hull player runs, pauses, and responds to input changes', async ({ page }) => {
-  await page.goto('/#/lab/hull')
+  await page.goto('/#/examples/convex-hull')
   const timeline = page.getByRole('slider', { name: 'Timeline' })
   await timeline.press('Home')
   await page.getByLabel('Playback speed').selectOption('2')

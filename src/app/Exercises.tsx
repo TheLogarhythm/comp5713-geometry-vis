@@ -12,7 +12,7 @@ const counts = {
   review: exercises.filter(isReview).length,
   companion: exercises.filter((e) => !isReview(e)).length,
 }
-const labNames = { hull: 'Convex hull', 'kd-tree': 'k-d tree', delaunay: 'Delaunay flip' }
+const exampleNames = { 'convex-hull': 'Convex hull', 'kd-tree': 'k-d tree', delaunay: 'Delaunay flip' }
 
 function fromHash(): Search {
   const params = new URLSearchParams(window.location.hash.split('?')[1])
@@ -43,7 +43,7 @@ function matches(e: Exercise, search: Search) {
       e.title,
       groups[e.group],
       review ? 'review' : 'companion',
-      e.lab ? labNames[e.lab] : '',
+      e.example ? exampleNames[e.example] : '',
     ].join(' '),
   )
   return phrase.split(/\s+/).every((word) => haystack.includes(word))
@@ -74,8 +74,8 @@ function ExerciseRow({ item }: { item: Exercise }) {
         </summary>
         <div className="ex-hint">
           <p>{item.hint}</p>
-          {item.lab && (
-            <a href={'#/lab/' + item.lab + '?preset=exercise'}>Open {labNames[item.lab]} lab</a>
+          {item.example && (
+            <a href={'#/examples/' + item.example + '?preset=exercise'}>Open {exampleNames[item.example]} example</a>
           )}
         </div>
       </details>

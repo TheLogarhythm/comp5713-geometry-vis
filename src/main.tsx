@@ -7,23 +7,32 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import './app/global.css'
 import { Icon, Mark } from './app/Artwork'
 import AppearanceToggle from './app/AppearanceToggle'
-import { labs } from './app/catalog'
+import { examples } from './app/catalog'
 import Home from './app/Home'
 import Exercises from './app/Exercises'
 import Hull from './topics/hull'
 import KDTree from './topics/kd-tree'
 import Delaunay from './topics/delaunay'
 
+function readRoute() {
+  const hash = window.location.hash
+  const legacy = /^#\/lab\/(hull|kd-tree|delaunay)(\?.*)?$/.exec(hash)
+  if (!legacy) return hash
+  const canonical = '#/examples/' + (legacy[1] === 'hull' ? 'convex-hull' : legacy[1]) + (legacy[2] ?? '')
+  window.history.replaceState(window.history.state, '', canonical)
+  return canonical
+}
+
 function App() {
-  const [hash, setHash] = useState(window.location.hash)
+  const [hash, setHash] = useState(readRoute)
   useEffect(() => {
-    const sync = () => setHash(window.location.hash)
+    const sync = () => setHash(readRoute())
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   const route = (hash.split('?')[0] || '#/').slice(1)
-  const id = route.startsWith('/lab/') ? route.slice(5) : undefined
-  const active = labs.find((l) => l.id === id)
+  const id = route.startsWith('/examples/') ? route.slice('/examples/'.length) : undefined
+  const active = examples.find((l) => l.id === id)
   const isMap = route === '/' || route === ''
   const isExercise = route === '/exercises'
   const title = isMap ? 'Course map' : isExercise ? 'Exercises' : active?.title || 'Page not found'
@@ -72,10 +81,10 @@ function App() {
         <Exercises />
       ) : active ? (
         <main id="main" key={hash}>
-          {id === 'hull' ? <Hull /> : id === 'kd-tree' ? <KDTree /> : <Delaunay />}
-          <div className="container lab-related">
+          {id === 'convex-hull' ? <Hull /> : id === 'kd-tree' ? <KDTree /> : <Delaunay />}
+          <div className="container example-related">
             <span>Related exercises</span>
-            {(id === 'hull' ? ['E1'] : id === 'kd-tree' ? ['Review 07'] : ['E9', 'Review 16']).map(
+            {(id === 'convex-hull' ? ['E1'] : id === 'kd-tree' ? ['Review 07'] : ['E9', 'Review 16']).map(
               (q) => (
                 <a key={q} href={'#/exercises?q=' + encodeURIComponent(q)}>
                   {q} <Icon name="arrow" size={14} />

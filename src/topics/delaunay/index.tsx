@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { Lab } from '../../player/Lab'
+import { Example } from '../../player/Example'
 import { isConvexCyclic, localEdgeFlip } from './edgeFlip'
 import type { Point } from './edgeFlip'
 import source from './edgeFlip.ts?raw'
@@ -273,7 +273,7 @@ export default function Delaunay() {
     setVersion((v) => v + 1)
   }
   return (
-    <Lab
+    <Example
       title="Delaunay edge flip"
       lecture="Lecture 12 · Delaunay triangulation II"
       question="When should the diagonal of a convex quadrilateral flip?"

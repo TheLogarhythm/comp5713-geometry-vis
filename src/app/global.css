@@ -375,7 +375,7 @@ button:disabled {
 .topic-symbol {
   color: var(--blue);
 }
-.lab-index,
+.example-index,
 .lecture-index {
   margin-top: clamp(34px, 3.2vw, 48px);
   scroll-margin-top: 16px;
@@ -408,12 +408,12 @@ button:disabled {
   white-space: nowrap;
   padding-bottom: 2px;
 }
-.lab-cards {
+.example-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(12px, 1.5vw, 21px);
 }
-.lab-card {
+.example-card {
   border: 1px solid var(--line);
   border-radius: 9px;
   overflow: hidden;
@@ -425,7 +425,7 @@ button:disabled {
     transform 0.2s,
     border-color 0.2s;
 }
-.lab-card:hover {
+.example-card:hover {
   border-color: #89a4a9;
   box-shadow: 0 6px 16px #263c4310;
   transform: translateY(-2px);
@@ -439,7 +439,7 @@ button:disabled {
   height: clamp(110px, 9.85vw, 147px);
   transition: transform 0.28s;
 }
-.lab-card:hover .thumbnail {
+.example-card:hover .thumbnail {
   transform: scale(1.025);
 }
 .card-text {
@@ -574,7 +574,7 @@ button:disabled {
   flex-wrap: wrap;
 }
 .reading-links > a,
-.lab-related a {
+.example-related a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -594,7 +594,7 @@ button:disabled {
   border-radius: 4px;
   padding: 0.5rem 1rem;
 }
-.lab-related {
+.example-related {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -726,11 +726,11 @@ button:disabled {
   .hero-figure figcaption {
     padding-block: 4px;
   }
-  .lab-cards,
+  .example-cards,
   .directory-grid {
     grid-template-columns: 1fr;
   }
-  .lab-cards {
+  .example-cards {
     gap: 14px;
   }
   .thumbnail {

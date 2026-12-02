@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { Lab } from '../../player/Lab'
+import { Example } from '../../player/Example'
 import { buildTree, rangeQuery } from './algorithm'
 import type { Frame, KdNode, Rect, Site } from './algorithm'
 import source from './algorithm.ts?raw'
@@ -374,7 +374,7 @@ export default function KdTree() {
     </label>
   )
   return (
-    <Lab
+    <Example
       title="k-d Tree Range Search"
       lecture="Lecture 04"
       question="Which subtrees can the query skip?"

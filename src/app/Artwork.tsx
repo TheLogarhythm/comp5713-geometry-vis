@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { LabId } from './catalog'
+import type { ExampleId } from './catalog'
 import './artwork.css'
 
 export function Mark() {
@@ -233,7 +233,7 @@ const kdSites: Site[] = [
   [315, 99],
 ]
 
-export function Thumbnail({ id }: { id: LabId }) {
+export function Thumbnail({ id }: { id: ExampleId }) {
   const uid = useId()
   const accent = 'var(--art-edge)'
   return (
@@ -249,7 +249,7 @@ export function Thumbnail({ id }: { id: LabId }) {
         </pattern>
       </defs>
       <rect width="360" height="132" fill={'url(#' + uid + ')'} />
-      {id === 'hull' ? (
+      {id === 'convex-hull' ? (
         <>
           <polygon
             points={hullSites

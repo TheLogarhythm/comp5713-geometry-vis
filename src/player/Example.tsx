@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import './lab.css'
+import './example.css'
 
 interface TraceStep {
   line: number
   message: string
 }
-interface LabProps {
+interface ExampleProps {
   title: string
   lecture: string
   question: string
@@ -62,7 +62,7 @@ function highlight(line: string) {
           ? 'number'
           : 'keyword'
     return (
-      <span key={i} className={'lab-token-' + kind}>
+      <span key={i} className={'example-token-' + kind}>
         {part}
       </span>
     )
@@ -123,9 +123,9 @@ function CodePanel({
     tabs.current[next]?.focus()
   }
   return (
-    <section className="lab-code-card" aria-label="Algorithm code">
-      <div className="lab-code-bar">
-        <div className="lab-tabs" role="tablist" aria-label="Code language">
+    <section className="example-code-card" aria-label="Algorithm code">
+      <div className="example-code-bar">
+        <div className="example-tabs" role="tablist" aria-label="Code language">
           {(['pseudo', 'ts'] as const).map((key, i) => (
             <button
               type="button"
@@ -148,7 +148,7 @@ function CodePanel({
         {mode === 'ts' && (
           <button
             type="button"
-            className="lab-copy"
+            className="example-copy"
             onClick={copy}
             aria-label="Copy TypeScript source"
           >
@@ -158,14 +158,14 @@ function CodePanel({
       </div>
       <div role="tabpanel" id={id + '-panel'} aria-labelledby={id + '-tab-' + mode}>
         {mode === 'pseudo' ? (
-          <ol className="lab-pseudo">
+          <ol className="example-pseudo">
             {pseudocode.map((text, i) => (
               <li
                 key={i}
-                className={i === line ? 'lab-active-line' : undefined}
+                className={i === line ? 'example-active-line' : undefined}
                 aria-current={i === line ? 'step' : undefined}
               >
-                <span aria-hidden="true" className="lab-line-number">
+                <span aria-hidden="true" className="example-line-number">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <code>{highlight(text)}</code>
@@ -173,7 +173,7 @@ function CodePanel({
             ))}
           </ol>
         ) : (
-          <pre tabIndex={0} className="lab-real-code">
+          <pre tabIndex={0} className="example-real-code">
             <code ref={block}>
               {source
                 .trimEnd()
@@ -192,7 +192,7 @@ function CodePanel({
   )
 }
 
-export function Lab({
+export function Example({
   title,
   lecture,
   question,
@@ -205,7 +205,7 @@ export function Lab({
   notes,
   resetKey,
   initialStep = 0,
-}: LabProps) {
+}: ExampleProps) {
   const last = Math.max(0, steps.length - 1)
   const clamp = (n: number) => Math.max(0, Math.min(last, n))
   const [transport, setTransport] = useState(() => ({
@@ -243,23 +243,23 @@ export function Lab({
   }
   const step = steps[index]
   return (
-    <article className="lab-page">
-      <nav className="lab-crumb" aria-label="Breadcrumb">
+    <article className="example-page">
+      <nav className="example-crumb" aria-label="Breadcrumb">
         <a href="#/">Course map</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{title}</span>
       </nav>
-      <header className="lab-heading">
+      <header className="example-heading">
         <p>{lecture}</p>
         <h1>{title}</h1>
         <div>{question}</div>
       </header>
-      <div className="lab-columns">
-        <div className="lab-workbench">
-          {step && <div className="lab-stage">{canvas(index)}</div>}
+      <div className="example-columns">
+        <div className="example-workbench">
+          {step && <div className="example-stage">{canvas(index)}</div>}
           {step && (
-            <div className="lab-playback">
-              <div className="lab-time-row">
+            <div className="example-playback">
+              <div className="example-time-row">
                 <span>
                   Step <strong>{index + 1}</strong> of {steps.length}
                 </span>
@@ -276,13 +276,13 @@ export function Lab({
                   onChange={(e) => seek(Number(e.target.value))}
                 />
               </div>
-              <p className="lab-message" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+              <p className="example-message" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
                 {step.message}
               </p>
-              <div className="lab-transport">
+              <div className="example-transport">
                 <button
                   type="button"
-                  className="lab-step-btn"
+                  className="example-step-btn"
                   aria-label="Previous step"
                   title="Previous step"
                   disabled={index === 0}
@@ -292,7 +292,7 @@ export function Lab({
                 </button>
                 <button
                   type="button"
-                  className="lab-play-btn"
+                  className="example-play-btn"
                   aria-label={playing ? 'Pause' : 'Play'}
                   disabled={last === 0}
                   onClick={toggle}
@@ -302,7 +302,7 @@ export function Lab({
                 </button>
                 <button
                   type="button"
-                  className="lab-step-btn"
+                  className="example-step-btn"
                   aria-label="Next step"
                   title="Next step"
                   disabled={index === last}
@@ -310,7 +310,7 @@ export function Lab({
                 >
                   <TransportIcon name="next" />
                 </button>
-                <label className="lab-speed">
+                <label className="example-speed">
                   Speed{' '}
                   <select
                     aria-label="Playback speed"
@@ -325,19 +325,19 @@ export function Lab({
               </div>
             </div>
           )}
-          {controls && <div className="lab-inputs">{controls}</div>}
+          {controls && <div className="example-inputs">{controls}</div>}
         </div>
-        <aside className="lab-side" aria-label="Algorithm and current state">
+        <aside className="example-side" aria-label="Algorithm and current state">
           <CodePanel line={step?.line ?? -1} pseudocode={pseudocode} source={source} />
           {state && step && (
-            <section className="lab-state">
+            <section className="example-state">
               <h2>Current state</h2>
               {state(index)}
             </section>
           )}
         </aside>
       </div>
-      <section className="lab-notes" aria-label="Learning notes">
+      <section className="example-notes" aria-label="Learning notes">
         {notes.map((note) => (
           <div key={note.title}>
             <h2>{note.title}</h2>

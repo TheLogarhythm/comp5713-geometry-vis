@@ -1,4 +1,4 @@
-// Run before the first paint, including when opening a lab directly.
+// Run before the first paint, including when opening a example directly.
 (() => {
   const key = 'comp5713-geometry-vis.appearance'
   const system = window.matchMedia('(prefers-color-scheme: dark)')

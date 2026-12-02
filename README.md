@@ -13,17 +13,17 @@ npm run dev
 
 Open the local address printed by Vite. To serve the production build, run `npm run build` followed by `npm run preview`.
 
-The sun and moon control in the header switches between light and dark appearances. The first visit follows your system setting. An explicit choice is saved in the current browser and applies across all labs.
+The sun and moon control in the header switches between light and dark appearances. The first visit follows your system setting. An explicit choice is saved in the current browser and applies across all examples.
 
 ## Explore
 
-| Lab | Try it | Exercise |
+| Example | Try it | Exercise |
 | --- | --- | --- |
 | 2D Convex Hull | Step forward from the first example to see C leave the upper chain. Drag C and compare the turn test. | Companion E1 |
 | k-d Tree Range Search | Move or resize the closed query rectangle. Compare the visited tree cells with the reported sites. | Review 07 |
 | Delaunay Edge Flip | Move D across the circumcircle of ABC. Compare the diagonal before and after a strict flip, then try the cocircular square. | Companion E9 and Review 16 |
 
-The timeline, geometry, pseudocode, and state readout share a single step index. The TypeScript tab loads the algorithm source used by that lab. Each lab includes input assumptions, correctness notes, and complexity. Fonts are served locally. Lecture entries identify the matching PDF filename in the original course folder.
+The timeline, geometry, pseudocode, and state readout share a single step index. The TypeScript tab loads the algorithm source used by that example. Each example includes input assumptions, correctness notes, and complexity. Fonts are served locally. Lecture entries identify the matching PDF filename in the original course folder.
 
 ## Check the project
 
@@ -42,14 +42,14 @@ The algorithm tests cover degeneracies and the exercise data. Playwright checks 
 2. In **Settings → Pages → Build and deployment**, choose **GitHub Actions** as the source.
 3. Push to `main`, or run **Publish course site** from the Actions tab. The workflow installs the locked dependencies, tests the geometry, builds the site, and deploys `dist/`.
 
-Relative assets and hash routes support project sites at `/<repository>/`, including direct links such as `/<repository>/#/lab/hull`. A static web server can also serve the contents of `dist/`. [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+Relative assets and hash routes support project sites at `/<repository>/`, including direct links such as `/<repository>/#/examples/convex-hull`. A static web server can also serve the contents of `dist/`. [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## Source layout
 
 | Path | Purpose |
 | --- | --- |
 | `src/app/` | Course and exercise catalog, homepage diagrams, navigation views, and typography |
-| `src/topics/{hull,kd-tree,delaunay}/` | Geometry implementations, lab views, presets, and algorithm tests |
+| `src/topics/{hull,kd-tree,delaunay}/` | Geometry implementations, example views, presets, and algorithm tests |
 | `src/player/` | Shared timeline, playback, pseudocode and source views |
 | `tests/` | End-to-end browser checks |
 | `public/font-licenses/` | Font attribution and redistribution licenses |
