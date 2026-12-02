@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { groups, examples, lectures } from './catalog'
+import { practice } from './practice'
 import { HeroPlot, Icon, Thumbnail } from './Artwork'
 
 const shortGroups = [
@@ -10,43 +11,21 @@ const shortGroups = [
   'Proximity',
   'Further topics',
 ]
-const practice: Record<number, string> = {
-  1: 'E1',
-  2: 'Review 02',
-  3: 'E4',
-  4: 'Review 07',
-  5: 'Review 08',
-  6: 'E7',
-  7: 'Review 14',
-  8: 'E6',
-  10: 'E8',
-  11: 'E9',
-  12: 'Review 16',
-  13: 'Review 18',
-  14: 'E10',
-  15: 'E11',
-  16: 'E12',
-  17: 'E14',
-}
 const two = (n: number) => String(n).padStart(2, '0')
 function scrollToId(id: string) {
-  document
-    .getElementById(id)
-    ?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth',
-      block: 'start',
-    })
+  document.getElementById(id)?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    block: 'start',
+  })
 }
 
 export default function Home() {
   const [search, setSearch] = useState('')
-  const [open, setOpen] = useState<number | null>(null)
+
   const queryField = useRef<HTMLInputElement>(null)
   const needle = search.trim().toLowerCase()
   const rows = lectures.filter((l) =>
-    [two(l.number), l.title, groups[l.group], l.file, l.idea, l.example, practice[l.number]]
+    [two(l.number), l.title, groups[l.group], l.file, l.idea, l.example, ...(practice[l.number] ?? [])]
       .join(' ')
       .toLowerCase()
       .includes(needle),
@@ -80,9 +59,9 @@ export default function Home() {
             <button className="primary" onClick={() => scrollToId('lectures')}>
               Browse lectures <Icon name="book" size={16} />
             </button>
-            <button className="plain" onClick={() => scrollToId('examples')}>
+            <a className="plain hero-directory" href="#/examples">
               Explore examples <Icon name="arrow" size={16} />
-            </button>
+            </a>
           </div>
         </div>
         <HeroPlot />
@@ -100,10 +79,12 @@ export default function Home() {
       <section className="example-index" id="examples" aria-labelledby="examples-title">
         <div className="section-head">
           <div>
-            <h2 id="examples-title">Interactive examples</h2>
+            <h2 id="examples-title">Featured examples</h2>
             <p>Change the input, follow each decision, and inspect the code.</p>
           </div>
-          <span className="section-meta">3 examples</span>
+          <a className="all-examples" href="#/examples">
+            All examples <Icon name="arrow" size={15} />
+          </a>
         </div>
         <div className="example-cards">
           {examples.map((l) => (
@@ -156,34 +137,11 @@ export default function Home() {
                 <ul>
                   {matches.map((l) => (
                     <li key={l.number}>
-                      <button
-                        className="lecture-row"
-                        aria-expanded={open === l.number}
-                        aria-controls={'detail-' + l.number}
-                        onClick={() => setOpen(open === l.number ? null : l.number)}
-                      >
+                      <a className="lecture-row" href={'#/lectures/' + two(l.number)}>
                         <span className="lecture-number">L{two(l.number)}</span>
                         <span>{l.title}</span>
-                        <Icon name="chevron" size={16} />
-                      </button>
-                      {open === l.number && (
-                        <div id={'detail-' + l.number} className="reading-detail">
-                          <p>{l.idea}</p>
-                          <span className="source-ref">Course note · {l.file}</span>
-                          <div className="reading-links">
-                            {l.example && (
-                              <a href={'#/examples/' + l.example}>
-                                Open example <Icon name="arrow" size={13} />
-                              </a>
-                            )}
-                            {practice[l.number] && (
-                              <a href={'#/exercises?q=' + encodeURIComponent(practice[l.number])}>
-                                {practice[l.number]} exercise <Icon name="arrow" size={13} />
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      )}
+                        <Icon name="arrow" size={15} />
+                      </a>
                     </li>
                   ))}
                 </ul>

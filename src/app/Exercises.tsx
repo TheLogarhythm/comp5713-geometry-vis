@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { exercises, groups } from './catalog'
 import type { Exercise } from './catalog'
+import { lectureByExercise, companionExample } from './practice'
 import './exercises.css'
 
 type SetName = 'all' | 'review' | 'companion'
@@ -12,7 +13,11 @@ const counts = {
   review: exercises.filter(isReview).length,
   companion: exercises.filter((e) => !isReview(e)).length,
 }
-const exampleNames = { 'convex-hull': 'Convex hull', 'kd-tree': 'k-d tree', delaunay: 'Delaunay flip' }
+const exampleNames = {
+  'convex-hull': 'Convex hull',
+  'kd-tree': 'k-d tree',
+  delaunay: 'Delaunay flip',
+}
 
 function fromHash(): Search {
   const params = new URLSearchParams(window.location.hash.split('?')[1])
@@ -50,6 +55,8 @@ function matches(e: Exercise, search: Search) {
 }
 
 function ExerciseRow({ item }: { item: Exercise }) {
+  const chapter = lectureByExercise.get(item.id)
+  const related = companionExample[item.id]
   return (
     <article className="ex-entry">
       <details>
@@ -74,9 +81,21 @@ function ExerciseRow({ item }: { item: Exercise }) {
         </summary>
         <div className="ex-hint">
           <p>{item.hint}</p>
-          {item.example && (
-            <a href={'#/examples/' + item.example + '?preset=exercise'}>Open {exampleNames[item.example]} example</a>
-          )}
+          <div className="practice-links">
+            {chapter && (
+              <a href={'#/lectures/' + String(chapter).padStart(2, '0')}>
+                Read lecture {String(chapter).padStart(2, '0')}
+              </a>
+            )}
+            {related && !item.example && (
+              <a href={'#/examples/' + related + '?case=simple'}>Explore related example</a>
+            )}
+            {item.example && (
+              <a href={'#/examples/' + item.example + '?preset=exercise'}>
+                Open {exampleNames[item.example]} example
+              </a>
+            )}
+          </div>
         </div>
       </details>
     </article>

@@ -1,0 +1,548 @@
+.hero .hero-directory,
+.all-examples,
+.chapter-examples a,
+.chapter-practice a,
+.chapter-aside > a,
+.view-controls,
+.directory-tools,
+.case-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hero .hero-directory {
+  font-size: 0.87rem;
+  font-weight: 580;
+  text-decoration: none;
+}
+.hero .hero-directory:hover,
+.all-examples:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.all-examples {
+  font-size: 0.86rem;
+  font-weight: 620;
+  color: var(--blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lecture-row {
+  text-decoration: none;
+}
+.course-directory,
+.chapter-page {
+  padding-block: clamp(1.7rem, 4vw, 4rem) 4rem;
+}
+.chapter-crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.chapter-crumb a,
+.chapter-aside a,
+.example-bottom a,
+.lecture-pager a {
+  text-decoration: none;
+}
+.chapter-crumb a:hover,
+.example-bottom a:hover,
+.lecture-pager a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chapter-heading {
+  padding-block: clamp(1.6rem, 3vw, 3rem) 1.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.course-kicker,
+.chapter-source,
+.lecture-section header > span {
+  font: 400 0.77rem/1.6 var(--mono);
+  color: var(--muted);
+}
+.course-kicker {
+  margin: 0 0 0.7rem;
+  color: var(--blue);
+  letter-spacing: 0.055em;
+}
+.course-directory h1,
+.chapter-heading h1 {
+  font: 400 clamp(3rem, 5.8vw, 5.8rem) / 1.04 var(--serif);
+  letter-spacing: -0.03em;
+  margin: 0;
+  max-width: 1050px;
+}
+.course-deck {
+  max-width: 730px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  margin: 0.8rem 0;
+}
+.chapter-source {
+  display: inline-block;
+  margin-top: 0.45rem;
+}
+.chapter-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(0, 3fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: 1.6rem;
+}
+.chapter-aside {
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+  border-right: 1px solid var(--line);
+  padding-right: 1.35rem;
+  max-height: 90vh;
+  overflow: auto;
+}
+.chapter-aside h2 {
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+}
+.chapter-aside h2:not(:first-child) {
+  margin-top: 1.5rem;
+}
+.chapter-aside ol {
+  padding-left: 1.3rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.chapter-aside li {
+  padding-block: 0.22rem;
+}
+.chapter-aside button {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 1px 0;
+  color: var(--muted);
+  font: inherit;
+}
+.chapter-aside button:hover,
+.chapter-aside a:hover {
+  text-decoration: underline;
+}
+.chapter-aside > a {
+  padding-block: 0.3rem;
+  font-size: 0.86rem;
+}
+.chapter-aside > a svg {
+  flex-shrink: 0;
+}
+.chapter-body {
+  max-width: 880px;
+  min-width: 0;
+}
+.chapter-examples {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.chapter-examples a {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.chapter-examples a:hover {
+  background: var(--hover);
+}
+.lecture-section {
+  border-bottom: 1px solid var(--line);
+  padding: clamp(1.2rem, 2.5vw, 2rem) 0;
+}
+.lecture-section header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  justify-content: space-between;
+}
+.lecture-section h2,
+.index-section h2 {
+  font: 400 clamp(1.95rem, 3vw, 2.65rem) / 1.13 var(--serif);
+  letter-spacing: -0.015em;
+  margin: 0;
+  scroll-margin-top: 20px;
+}
+.lecture-section header > span {
+  flex-shrink: 0;
+}
+.lecture-section p {
+  line-height: 1.72;
+  margin: 0.75rem 0;
+  max-width: 79ch;
+  overflow-wrap: break-word;
+}
+.proof {
+  margin: 1rem 0 0;
+  background: var(--surface-soft);
+  border-left: 3px solid var(--axis);
+  border-radius: 0 5px 5px 0;
+  padding: 0.55rem 0.85rem;
+}
+.proof summary {
+  font-weight: 600;
+  color: var(--blue);
+  font-size: 0.91rem;
+}
+.proof p {
+  font-size: 0.95rem;
+}
+.chapter-practice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1.1rem 0;
+}
+.chapter-practice span {
+  font: 400 0.78rem var(--mono);
+  color: var(--muted);
+}
+.chapter-practice a {
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.lecture-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.15rem;
+}
+.lecture-pager a {
+  max-width: 48%;
+  font-size: 0.94rem;
+}
+.lecture-pager small {
+  display: block;
+  color: var(--muted);
+  font: 400 0.72rem/1.6 var(--mono);
+}
+.directory-tools {
+  flex-wrap: wrap;
+  margin: 1.8rem 0 2.2rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+}
+.directory-tools .lecture-search {
+  flex: 1;
+  max-width: 420px;
+}
+.directory-tools input {
+  width: 100%;
+}
+.directory-tools select,
+.view-controls button,
+.key-step {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.38rem 0.62rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+.directory-tools > span {
+  margin-left: auto;
+  font: 400 0.77rem var(--mono);
+  color: var(--muted);
+}
+.index-section {
+  display: grid;
+  grid-template-columns: minmax(145px, 1fr) minmax(0, 3fr);
+  gap: 2rem;
+  margin: 0 0 2.5rem;
+}
+.index-section h2 {
+  font-size: clamp(1.7rem, 2.7vw, 2.4rem);
+}
+.index-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr 18px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 11px 5px;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.index-row:hover {
+  background: var(--hover);
+}
+.index-row > span {
+  font: 400 0.76rem var(--mono);
+  color: var(--muted);
+}
+.index-row h3 {
+  font-size: 1.02rem;
+  font-weight: 590;
+  margin: 0;
+}
+.index-row p {
+  font-size: 0.89rem;
+  color: var(--muted);
+  margin: 2px 0;
+}
+.case-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: -0.2rem 0 1rem;
+  flex-wrap: wrap;
+}
+.case-tabs {
+  gap: 0;
+  background: var(--surface-soft);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.case-tabs a {
+  padding: 0.33rem 0.75rem;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 580;
+  line-height: 1.4;
+  color: var(--muted);
+  border-radius: 5px;
+}
+.case-tabs a[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.case-bar p {
+  margin: 0;
+  font-size: 0.89rem;
+  color: var(--muted);
+  flex: 1 1 250px;
+}
+.course-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+  max-height: 370px;
+  overflow: hidden;
+}
+.plot-label,
+.spatial-labels span {
+  font: 500 11px var(--mono);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.frame-values {
+  margin: 0;
+  min-width: 0;
+}
+.frame-values > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.32rem 0;
+  min-width: 0;
+}
+.frame-values dt {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.frame-values dd {
+  font: 400 0.82rem/1.5 var(--mono);
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  max-width: 70%;
+}
+.example-transport {
+  flex-wrap: wrap;
+}
+.example-transport .key-step {
+  font-size: 0.8rem;
+}
+.example-parameter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+.example-parameter input {
+  accent-color: var(--blue);
+  flex: 1;
+  min-width: 5rem;
+}
+.example-parameter output {
+  min-width: 2.5em;
+  text-align: right;
+  font: 400 0.8rem var(--mono);
+}
+.example-bottom {
+  margin-top: -1.6rem;
+  padding-bottom: 1.5rem;
+}
+.example-bottom > a {
+  font-size: 0.9rem;
+}
+.spatial-stage {
+  position: relative;
+  height: clamp(250px, 36vw, 390px);
+  background: radial-gradient(ellipse at 50% 70%, var(--surface-soft), var(--paper));
+  overflow: hidden;
+}
+.spatial-stage canvas,
+.spatial-stage > .course-plot {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.spatial-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.spatial-labels span {
+  position: absolute;
+  transform: translate(5px, -110%);
+  color: var(--ink);
+  text-shadow: 0 0 4px var(--paper);
+}
+.view-controls {
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.45rem 0.7rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.view-controls > div {
+  display: flex;
+  gap: 3px;
+}
+.view-controls button {
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+.view-loading {
+  padding-block: 2rem;
+  color: var(--muted);
+}
+.linked-plots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.linked-plots .spatial-stage {
+  height: clamp(160px, 20vw, 245px);
+}
+.linked-plots .view-controls {
+  flex-wrap: wrap;
+}
+@media (max-width: 800px) {
+  .chapter-layout {
+    grid-template-columns: 1fr;
+  }
+  .chapter-aside {
+    position: static;
+    max-height: none;
+    border: 0;
+  }
+  .chapter-aside ol {
+    columns: 2;
+  }
+  .chapter-aside h2:not(:first-child),
+  .chapter-aside > a {
+    display: none;
+  }
+  .chapter-layout {
+    gap: 1rem;
+  }
+  .index-section {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
+@media (max-width: 700px) {
+  .topbar-inner {
+    display: grid;
+    height: auto;
+    grid-template-columns: 1fr auto;
+    gap: 7px 9px;
+    min-height: 74px;
+    padding: 8px 0 0;
+  }
+  .topbar-inner .brand span {
+    width: auto;
+  }
+  .topbar-inner .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .top-nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+    gap: 22px;
+  }
+  .top-nav a {
+    padding: 0 0 7px;
+  }
+  .appearance-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 30px;
+  }
+  .case-bar {
+    gap: 0.5rem;
+  }
+  .linked-plots {
+    grid-template-columns: 1fr;
+  }
+  .linked-plots .course-plot,
+  .linked-plots .spatial-stage {
+    height: 200px;
+  }
+  .course-directory,
+  .chapter-page {
+    padding-top: 1.35rem;
+  }
+  .lecture-section header {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 400px) {
+  .example-transport .key-step {
+    order: 5;
+  }
+  .chapter-aside ol {
+    columns: 1;
+  }
+  .case-bar {
+    margin-top: 0;
+  }
+  .index-row {
+    grid-template-columns: 2.15rem 1fr 14px;
+  }
+}
+.practice-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.15rem;
+}
+.linked-plots .plot-label {
+  font-size: 16px;
+}

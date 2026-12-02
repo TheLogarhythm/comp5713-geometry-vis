@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
@@ -7,18 +7,17 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import './app/global.css'
 import { Icon, Mark } from './app/Artwork'
 import AppearanceToggle from './app/AppearanceToggle'
-import { examples } from './app/catalog'
 import Home from './app/Home'
 import Exercises from './app/Exercises'
-import Hull from './topics/hull'
-import KDTree from './topics/kd-tree'
-import Delaunay from './topics/delaunay'
+import './course/course.css'
+const Pages = lazy(() => import('./course/Pages'))
 
 function readRoute() {
   const hash = window.location.hash
   const legacy = /^#\/lab\/(hull|kd-tree|delaunay)(\?.*)?$/.exec(hash)
   if (!legacy) return hash
-  const canonical = '#/examples/' + (legacy[1] === 'hull' ? 'convex-hull' : legacy[1]) + (legacy[2] ?? '')
+  const canonical =
+    '#/examples/' + (legacy[1] === 'hull' ? 'convex-hull' : legacy[1]) + (legacy[2] ?? '')
   window.history.replaceState(window.history.state, '', canonical)
   return canonical
 }
@@ -31,13 +30,19 @@ function App() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   const route = (hash.split('?')[0] || '#/').slice(1)
-  const id = route.startsWith('/examples/') ? route.slice('/examples/'.length) : undefined
-  const active = examples.find((l) => l.id === id)
   const isMap = route === '/' || route === ''
   const isExercise = route === '/exercises'
-  const title = isMap ? 'Course map' : isExercise ? 'Exercises' : active?.title || 'Page not found'
+  const courseRoute =
+    route === '/examples' || route.startsWith('/examples/') || route.startsWith('/lectures/')
+  const title = isMap
+    ? 'Course map'
+    : isExercise
+      ? 'Exercises'
+      : courseRoute
+        ? ''
+        : 'Page not found'
   useEffect(() => {
-    document.title = title + ' · Computational Geometry Vis'
+    if (title) document.title = title + ' · Computational Geometry Vis'
     window.scrollTo(0, 0)
   }, [route, title])
   return (
@@ -67,6 +72,10 @@ function App() {
               <Icon name="map" size={16} />
               Course map
             </a>
+            <a href="#/examples" aria-current={route.startsWith('/examples') ? 'page' : undefined}>
+              <Icon name="layers" size={16} />
+              Examples
+            </a>
             <a href="#/exercises" aria-current={isExercise ? 'page' : undefined}>
               <Icon name="book" size={16} />
               Exercises
@@ -79,20 +88,16 @@ function App() {
         <Home />
       ) : isExercise ? (
         <Exercises />
-      ) : active ? (
-        <main id="main" key={hash}>
-          {id === 'convex-hull' ? <Hull /> : id === 'kd-tree' ? <KDTree /> : <Delaunay />}
-          <div className="container example-related">
-            <span>Related exercises</span>
-            {(id === 'convex-hull' ? ['E1'] : id === 'kd-tree' ? ['Review 07'] : ['E9', 'Review 16']).map(
-              (q) => (
-                <a key={q} href={'#/exercises?q=' + encodeURIComponent(q)}>
-                  {q} <Icon name="arrow" size={14} />
-                </a>
-              ),
-            )}
-          </div>
-        </main>
+      ) : courseRoute ? (
+        <Suspense
+          fallback={
+            <main id="main" className="container view-loading">
+              Opening course…
+            </main>
+          }
+        >
+          <Pages route={route} hash={hash} />
+        </Suspense>
       ) : (
         <main id="main" className="container empty">
           <h1>Page not found</h1>

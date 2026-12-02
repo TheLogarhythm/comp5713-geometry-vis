@@ -1,6 +1,6 @@
 # Computational Geometry Vis
 
-An English-language visual companion to HKUST COMP5713. The course map indexes the 19 supplied lecture notes using their original numbers (01–08 and 10–20). The exercise index contains identifiers, short titles, and original study hints for the 26 review and 14 companion exercises.
+An English-language companion to 19 HKUST COMP5713 lectures, with 30 interactive examples. Each lecture has an annotated reading guide, proof ideas and page references to the original course note. The exercise index links the 26 review and 14 companion exercises to their chapters.
 
 ## Run locally
 
@@ -17,13 +17,14 @@ The sun and moon control in the header switches between light and dark appearanc
 
 ## Explore
 
-| Example | Try it | Exercise |
-| --- | --- | --- |
-| 2D Convex Hull | Step forward from the first example to see C leave the upper chain. Drag C and compare the turn test. | Companion E1 |
-| k-d Tree Range Search | Move or resize the closed query rectangle. Compare the visited tree cells with the reported sites. | Review 07 |
-| Delaunay Edge Flip | Move D across the circumcircle of ABC. Compare the diagonal before and after a strict flip, then try the cocircular square. | Companion E9 and Review 16 |
+The course map opens a chapter for each numbered note (01–08 and 10–20). Open **Examples** for the searchable algorithm index. Each example offers a hand-traceable **Simple case** and a **Challenge case** with multiple decisions. Exercise links open the matching introductory preset when one exists.
 
-The timeline, geometry, pseudocode, and state readout share a single step index. The TypeScript tab loads the algorithm source used by that example. Each example includes input assumptions, correctness notes, and complexity. Fonts are served locally. Lecture entries identify the matching PDF filename in the original course folder.
+- **2D Convex Hull** shows one insertion removing five consecutive candidates from a 22-site upper-chain scan.
+- **k-d Tree Range Search** compares a compact box and a thin strip over 32 sites. Both report eight points, with different search costs.
+- **Delaunay Edge Flip** starts with a four-site incircle test. Its challenge follows a 15-site triangulation through a sequence of legalizations.
+- **Paraboloid lifting**, **minimum enclosing ball**, and **3D convex hull** use a lazily loaded Three.js view. Drag to orbit, zoom or reset the camera. Browsers without a WebGL 2 context show a rotatable projected diagram.
+
+The timeline coordinates the geometry, current state and pseudocode. Use the labeled event button to skip to the next crossing, flip, pop or other algorithm decision. The TypeScript tab shows implementation source. Parameter controls and seeded teaching inputs keep runs reproducible.
 
 ## Check the project
 
@@ -34,7 +35,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The algorithm tests cover degeneracies and the exercise data. Playwright checks both desktop and mobile viewports. Set `PLAYWRIGHT_CHANNEL=msedge` to run the browser suite with an existing Edge installation.
+The algorithm tests check course constructions, reference answers, degeneracies and certified bounds. Playwright checks both desktop and mobile viewports. Set `PLAYWRIGHT_CHANNEL=msedge` to run the browser suite with an existing Edge installation.
 
 ## Publish to GitHub Pages
 
@@ -50,6 +51,8 @@ Relative assets and hash routes support project sites at `/<repository>/`, inclu
 | --- | --- |
 | `src/app/` | Course and exercise catalog, homepage diagrams, navigation views, and typography |
 | `src/topics/{hull,kd-tree,delaunay}/` | Geometry implementations, example views, presets, and algorithm tests |
+| `src/course/{early,middle,advanced}/` | Chapter sections, original computed examples, source references and algorithm tests |
+| `src/course/` | Chapter and example navigation, vector plots, and the Three.js renderer |
 | `src/player/` | Shared timeline, playback, pseudocode and source views |
 | `tests/` | End-to-end browser checks |
 | `public/font-licenses/` | Font attribution and redistribution licenses |

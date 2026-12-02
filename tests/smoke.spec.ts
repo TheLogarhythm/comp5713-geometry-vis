@@ -77,7 +77,7 @@ test('exercise search links Companion E9 to its exact geometric configuration', 
 })
 
 test('a square keeps its diagonal and moving D reveals the new test outcome', async ({ page }) => {
-  await page.goto('/#/examples/delaunay')
+  await page.goto('/#/examples/delaunay?case=simple')
   await page
     .getByRole('combobox', { name: 'Preset', exact: true })
     .selectOption({ label: 'Cocircular square' })
@@ -91,7 +91,7 @@ test('a square keeps its diagonal and moving D reveals the new test outcome', as
 })
 
 test('a query for the entire k-d tree reports every site', async ({ page }) => {
-  await page.goto('/#/examples/kd-tree')
+  await page.goto('/#/examples/kd-tree?case=simple')
   await page.getByLabel('Query preset').selectOption({ label: 'All sites' })
   const timeline = page.getByRole('slider', { name: 'Timeline' })
   await timeline.press('End')
@@ -106,7 +106,7 @@ test('a query for the entire k-d tree reports every site', async ({ page }) => {
 })
 
 test('the hull player runs, pauses, and responds to input changes', async ({ page }) => {
-  await page.goto('/#/examples/convex-hull')
+  await page.goto('/#/examples/convex-hull?case=simple')
   const timeline = page.getByRole('slider', { name: 'Timeline' })
   await timeline.press('Home')
   await page.getByLabel('Playback speed').selectOption('2')
