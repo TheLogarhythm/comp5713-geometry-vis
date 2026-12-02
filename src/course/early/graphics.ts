@@ -1,8 +1,6 @@
-import type { Mark } from '../types.ts'
+import type { Mark, Tone } from '../types.ts'
 
 export type P = [number, number]
-export type Tone = NonNullable<Mark['tone']>
-export type Difficulty = 'simple' | 'challenge'
 export const name = (i: number) => String.fromCharCode(65 + i)
 export const point = ([x, y]: P, label = '', tone: Tone = 'ink'): Mark => ({
   kind: 'point',

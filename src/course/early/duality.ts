@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { line, point, textAt, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { line, point, textAt, type P } from './graphics.ts'
 
 // A primal site (a,b) becomes y=ax-b. A nonvertical line becomes (slope, -intercept).
 export function dualFrames(d: Difficulty, offset = 0): Frame[] {

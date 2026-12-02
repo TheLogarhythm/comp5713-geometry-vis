@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { cross, name, point, line, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { cross, name, point, line, type P } from './graphics.ts'
 
 // SVG y increases downward. A positive screen determinant is a geometric right turn.
 export function supportingEdges(difficulty: Difficulty): Frame[] {
@@ -9,7 +9,7 @@ export function supportingEdges(difficulty: Difficulty): Frame[] {
           [105, 225],
           [200, 66],
           [446, 107],
-          [297, 167],
+          [280, 143],
         ]
       : [
           [58, 214],

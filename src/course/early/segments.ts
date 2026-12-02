@@ -1,4 +1,5 @@
-import type { P, Difficulty } from './graphics.ts'
+import type { Difficulty } from '../types.ts'
+import type { P } from './graphics.ts'
 
 export type Edge = { a: P; b: P; id: string }
 export const at = (e: Edge, x: number) =>

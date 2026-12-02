@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { cross, clip, area, poly, line, point, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { cross, clip, area, poly, line, point, type P } from './graphics.ts'
 
 type Tri = [number, number, number]
 function inside(p: P, t: Tri, sites: P[]) {
@@ -102,7 +102,7 @@ export function hierarchyFrames(d: Difficulty, queryX = 310): Frame[] {
         removed.length +
         ' independent interior ' +
         (removed.length === 1 ? 'vertex' : 'vertices') +
-        ' of degree at most 11. Their incident triangles form disjoint holes.',
+        ' of degree at most 11. The interiors of their incident triangle stars are disjoint.',
       marks: draw(
         fine,
         fine.filter((t) => removed.some((v) => t.includes(v))),

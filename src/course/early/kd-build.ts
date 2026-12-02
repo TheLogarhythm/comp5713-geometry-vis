@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { line, point, box, name, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { line, point, box, name, type P } from './graphics.ts'
 import { rangeSites } from './sites.ts'
 
 export function kdBuild(d: Difficulty): Frame[] {

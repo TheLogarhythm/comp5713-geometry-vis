@@ -1,4 +1,5 @@
-import { name, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty } from '../types.ts'
+import { name, type P } from './graphics.ts'
 
 export type Site = { p: P; id: string }
 export function rangeSites(d: Difficulty): Site[] {

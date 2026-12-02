@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { name, line, point, textAt, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { name, line, point, textAt, type P } from './graphics.ts'
 
 export type Segment = { a: P; b: P; id: string }
 type Event = { kind: 'start' | 'finish' | 'cross'; p: P; s: Segment; t?: Segment }

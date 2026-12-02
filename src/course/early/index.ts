@@ -23,15 +23,15 @@ import graphicsSource from './graphics.ts?raw'
 import siteSource from './sites.ts?raw'
 import segmentSource from './segments.ts?raw'
 
-// Retain real module boundaries when showing imported predicates and case inputs.
-function withModules(main: string, ...modules: [string, string][]) {
-  return [main, ...modules.map(([filename, source]) => '// ' + filename + '\n' + source)].join(
-    '\n\n',
-  )
+import { standaloneSource } from '../middle/source'
+import sharedTypes from '../types.ts?raw'
+
+// Inline the frame and drawing types used by the runner, followed by its geometric helpers.
+const frameTypes = sharedTypes.split('export interface CourseExample')[0]
+function traceSource(entryPoint: string, implementation: string, ...inputs: string[]) {
+  const source = standaloneSource(implementation, frameTypes, graphicsSource, ...inputs)
+  return source + '\n\nconsole.log(' + entryPoint + "('simple').at(-1)?.values)"
 }
-const graphics: [string, string] = ['graphics.ts', graphicsSource]
-const siteData: [string, string] = ['sites.ts', siteSource]
-const segmentData: [string, string] = ['segments.ts', segmentSource]
 
 export { chapters } from './chapters'
 
@@ -46,7 +46,7 @@ export const examples: CourseExample[] = [
       challenge: 'Nine sites with several plausible interior edges.',
     },
     run: supportingEdges,
-    source: withModules(hullSource, graphics),
+    source: traceSource('supportingEdges', hullSource),
     actionLabel: 'Next hull edge',
     pseudocode: [
       'for each pair of distinct sites p, q:',
@@ -76,7 +76,7 @@ export const examples: CourseExample[] = [
       challenge: 'Twenty sites with internal chain vertices disappearing at successive levels.',
     },
     run: divideHull,
-    source: withModules(mergeSource, siteData, graphics),
+    source: traceSource('divideHull', mergeSource, siteSource),
     actionLabel: 'Next tangent pair',
     pseudocode: [
       'sort sites once by x; a singleton gives two trivial chains',
@@ -105,7 +105,7 @@ export const examples: CourseExample[] = [
       challenge: 'Seven segments produce several swaps and newly exposed neighbors.',
     },
     run: sweepFrames,
-    source: withModules(sweepSource, graphics),
+    source: traceSource('sweepFrames', sweepSource),
     actionLabel: 'Next crossing',
     pseudocode: [
       'queue all upper and lower endpoints',
@@ -135,7 +135,7 @@ export const examples: CourseExample[] = [
       challenge: 'Twenty sites distribute matches across several disjoint canonical subtrees.',
     },
     run: rangeTreeFrames,
-    source: withModules(rangeSource, siteData, graphics),
+    source: traceSource('rangeTreeFrames', rangeSource, siteSource),
     actionLabel: 'Next catalog search',
     control: { label: 'Query left edge', min: 48, max: 279, step: 1, initial: 118 },
     pseudocode: [
@@ -167,14 +167,14 @@ export const examples: CourseExample[] = [
       challenge: 'Twenty unevenly spaced sites show differently shaped cells at the same depth.',
     },
     run: kdBuild,
-    source: withModules(kdSource, siteData, graphics),
+    source: traceSource('kdBuild', kdSource, siteSource),
     actionLabel: 'Next median split',
     pseudocode: [
       'sort sites independently by x and y',
       'if one site remains: create a leaf',
       'split on the median of the current axis',
       'partition both sorted orders; recurse with the other axis',
-      'return the partition tree',
+      'finish when each leaf contains one site',
     ],
     notes: [
       {
@@ -197,7 +197,7 @@ export const examples: CourseExample[] = [
       challenge: 'Search visible vertices among the dual lines of eight sites.',
     },
     run: dualFrames,
-    source: withModules(dualSource, graphics),
+    source: traceSource('dualFrames', dualSource),
     actionLabel: 'Next bisector',
     control: { label: 'Move site A vertically', min: -35, max: 35, step: 1, initial: 0 },
     pseudocode: [
@@ -227,7 +227,7 @@ export const examples: CourseExample[] = [
       challenge: 'Seven crossing lines produce a denser arrangement with unaffected faces.',
     },
     run: zoneFrames,
-    source: withModules(zoneSource, graphics),
+    source: traceSource('zoneFrames', zoneSource),
     actionLabel: 'Next zone',
     pseudocode: [
       'start with the rectangular face',
@@ -255,7 +255,7 @@ export const examples: CourseExample[] = [
       challenge: 'Seven segments generate more cuts and longer slab catalogs.',
     },
     run: slabFrames,
-    source: withModules(slabSource, segmentData, graphics),
+    source: traceSource('slabFrames', slabSource, segmentSource),
     actionLabel: 'Next search phase',
     control: { label: 'Query x', min: 50, max: 530, step: 1, initial: 340 },
     pseudocode: [
@@ -287,7 +287,7 @@ export const examples: CourseExample[] = [
         'Seven disjoint edges cross old walls, requiring splits, merges and shared leaves.',
     },
     run: mapFrames,
-    source: withModules(mapSource, segmentData, graphics),
+    source: traceSource('mapFrames', mapSource, segmentSource),
     actionLabel: 'Next map change',
     control: { label: 'Query x', min: 62, max: 522, step: 1, initial: 353 },
     pseudocode: [
@@ -318,7 +318,7 @@ export const examples: CourseExample[] = [
       challenge: 'Test seven segments and move q to change the set of critical edges.',
     },
     run: backwardFrames,
-    source: withModules(mapSource, segmentData, graphics),
+    source: traceSource('backwardFrames', mapSource, segmentSource),
     actionLabel: 'Next critical edge',
     control: { label: 'Query x', min: 62, max: 522, step: 1, initial: 353 },
     pseudocode: [
@@ -350,7 +350,7 @@ export const examples: CourseExample[] = [
         'Fifteen interior sites create multiple independent removals and branching overlap links.',
     },
     run: hierarchyFrames,
-    source: withModules(hierarchySource, graphics),
+    source: traceSource('hierarchyFrames', hierarchySource),
     actionLabel: 'Next hierarchy decision',
     control: { label: 'Query x', min: 173, max: 397, step: 1, initial: 310 },
     pseudocode: [

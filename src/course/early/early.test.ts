@@ -134,3 +134,29 @@ test('each case produces finite geometry, while challenge data produces longer t
     }
   }
 })
+
+test('the simple supporting-edge case contains D strictly inside triangle ABC', () => {
+  const final = supportingEdges('simple').at(-1)!
+  const sites = final.marks.filter((m) => m.kind === 'point').map((m): P => [m.x!, m.y!])
+  const [a, b, c, d] = sites
+  const thirds = [[a, b, d], [b, c, d], [c, a, d]].map(area)
+  assert(thirds.every((triangleArea) => triangleArea > 0))
+  assert.equal(thirds.reduce((sum, value) => sum + value, 0), area([a, b, c]))
+  assert.equal(Object.fromEntries(final.values!)['Hull edges'], '3')
+})
+
+test('both bridges support every site in each recursive hull merge', () => {
+  for (const difficulty of difficulties) {
+    const frames = divideHull(difficulty)
+    for (let i = 1; i < frames.length; i += 2) {
+      const node = frames[i]
+      const sites = node.marks.filter((m) => m.kind === 'point' && m.tone === 'ink')
+      const [upper, lower] = node.marks.filter((m) => m.kind === 'line' && m.tone === 'accent')
+      for (const [bridge, sign] of [[upper, 1], [lower, -1]] as const) {
+        const left: P = [bridge.x!, bridge.y!], right: P = [bridge.x2!, bridge.y2!]
+        assert(left[0] < right[0])
+        for (const site of sites) assert(sign * cross(left, right, [site.x!, site.y!]) >= 0)
+      }
+    }
+  }
+})

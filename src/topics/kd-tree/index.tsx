@@ -324,7 +324,7 @@ function TreeState({ frame, root }: { frame: Frame; root: KdNode }) {
           </g>
         ))}
       </svg>
-      {root.children && flatten(root).length > 16 && (
+      {nodes.some((n) => n.children?.some((child) => !centers.has(child.id))) && (
         <p className="kd-output">
           Tree window · cell {visible.id}. Internal nodes continue below the last row.
         </p>
@@ -355,11 +355,11 @@ const notes = [
   },
   {
     title: 'Complexity',
-    body: 'A balanced 2D k-d tree answers a rectangle query in O(√n + k) time and uses O(n) tree space, where k is the output size. The displayed count measures cell comparisons. Emitting an accepted subtree also costs time proportional to its output. Recording each playback snapshot adds teaching overhead.',
+    body: 'With distinct split coordinates, a balanced 2D k-d tree answers a rectangle query in O(√n + k) time and uses O(n) tree space, where k is the output size. The displayed count measures cell comparisons. Emitting an accepted subtree also costs time proportional to its output. Recording each playback snapshot adds teaching overhead.',
   },
   {
     title: 'Review 07',
-    body: 'Move the query so it contains an entire child cell. Predict how many cell comparisons can be skipped. The course exercise generalizes the bound to O(n^(1−1/d) + k) in fixed dimension d.',
+    body: 'Move the query so it contains an entire child cell. Predict how many cell comparisons can be skipped. The course exercise generalizes the bound to O(n^(1−1/d) + k) in fixed dimension d ≥ 2. In one dimension the usual bound is O(log n + k).',
   },
 ]
 export default function KdTree({ difficulty = 'simple' }: { difficulty?: Difficulty }) {

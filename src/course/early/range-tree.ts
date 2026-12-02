@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { box, point, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { box, point } from './graphics.ts'
 import { rangeSites, type Site } from './sites.ts'
 
 type Node = { lo: number; hi: number; ys: Site[]; left?: Node; right?: Node }

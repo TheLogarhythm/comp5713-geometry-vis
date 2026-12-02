@@ -1,5 +1,5 @@
-import type { Frame } from '../types.ts'
-import { cross, line, point, name, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame } from '../types.ts'
+import { cross, line, point, name, type P } from './graphics.ts'
 import { rangeSites } from './sites.ts'
 
 type Chains = { upper: P[]; lower: P[] }

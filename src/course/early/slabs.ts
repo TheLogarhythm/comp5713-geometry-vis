@@ -1,6 +1,6 @@
-import type { Frame, Mark } from '../types.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
 import { edgesFor, at } from './segments.ts'
-import { box, line, point, type Difficulty, type P } from './graphics.ts'
+import { box, line, point, type P } from './graphics.ts'
 
 // Store the edges crossing each open slab in top-to-bottom order.
 export function slabFrames(d: Difficulty, queryX = 340): Frame[] {

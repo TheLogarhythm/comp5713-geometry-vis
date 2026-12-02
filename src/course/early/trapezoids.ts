@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { box, line, point, poly, textAt, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { box, line, point, poly, textAt, type P } from './graphics.ts'
 
 import { at, edgesFor, type Edge } from './segments.ts'
 const left = 34,

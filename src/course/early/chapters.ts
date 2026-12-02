@@ -18,7 +18,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'For directed pq, compute orient(p,q,r) = (qₓ−pₓ)(rᵧ−pᵧ) − (qᵧ−pᵧ)(rₓ−pₓ). Its sign gives the turn in Cartesian coordinates. Its absolute value is twice the triangle area.',
-          'Under general position, p and q are consecutive clockwise hull vertices exactly when every other site lies to the right of pq. Testing all ordered pairs takes O(n³) time.',
+          'For a nondegenerate hull with no three sites collinear, p and q are consecutive clockwise hull vertices exactly when every other site lies to the right of pq. Testing all ordered pairs takes O(n³) time.',
         ],
         proof:
           'If all sites lie on the right, the line through pq supports the hull. The noncollinearity assumption leaves only p and q on that line. Conversely, convexity places every hull site on the interior side of each boundary edge.',
@@ -27,7 +27,7 @@ export const chapters: Chapter[] = [
         title: 'Maintaining two monotone chains',
         pages: '1–2',
         body: [
-          'Split the boundary at its leftmost and rightmost sites. Sort sites by x and scan. On the upper chain, remove trailing vertices until the segment to the incoming site is a supporting tangent. Add the site and continue. Construct the lower chain analogously and join them.',
+          'Split the boundary at its leftmost and rightmost sites. Sort sites lexicographically by x then y and scan. On the upper chain, remove trailing vertices until the segment to the incoming site is a supporting tangent. Add the site and continue. Construct the lower chain analogously and join them.',
         ],
         proof:
           'Each site enters a stack once and can leave it only once. Charge each unsuccessful turn test to the removed vertex, and the last test to the insertion. Both scans take O(n) time after the O(n log n) sort. Choose strict or non-strict tests according to the required collinear-boundary policy.',
@@ -42,7 +42,7 @@ export const chapters: Chapter[] = [
         title: 'Events in a downward sweep',
         pages: '1',
         body: [
-          'Report each intersection point together with its incident segment pair. The lecture assumes no horizontal segment, no overlapping segment intervals, and no shared three-way intersection. The examples use proper crossings and distinct event heights.',
+          'Report each intersection point together with its incident segment pair. The lecture assumes nonhorizontal segments, pairwise intersections of at most one point, and no three segments through the same point. The examples use proper crossings and distinct event heights.',
           'As a horizontal line descends, segments enter at upper endpoints and leave at lower endpoints. Their order changes only at a crossing. Just before two segments cross, they must be adjacent on the line.',
         ],
         proof:
@@ -63,7 +63,7 @@ export const chapters: Chapter[] = [
           'For I crossings there are 2n endpoint events and I reports. Constantly many tree and queue operations per event give O((n + I) log n) time. Storing pending events gives O(n + I) space.',
         ],
         proof:
-          'A linear-space queue is possible by canceling a queued crossing when its segments stop being neighbors. There are at most n−1 adjacent pairs at any instant. If the pair becomes adjacent again, its still-future crossing can be reinserted.',
+          'A linear-space queue is possible by canceling a queued crossing when its segments stop being neighbors. With output streamed, only O(n) working space is needed. There are at most n−1 adjacent pairs at any instant. If the pair becomes adjacent again, its still-future crossing can be reinserted.',
       },
     ],
   },
@@ -83,7 +83,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'Store the sorted keys at the leaves of a balanced binary tree. At an internal node, the maximum left key separates its two child ranges. Search for the first and last eligible leaves.',
-          'Along the two paths from their common ancestor, collect the fully covered sibling subtrees. They form a disjoint canonical decomposition of the query range.',
+          'Include the two eligible endpoint leaves, counting a shared leaf once. From their lowest common ancestor, follow the two boundary paths and collect the sibling subtrees strictly between them. Together these pieces cover every eligible leaf exactly once. An empty range has no pieces.',
         ],
         proof:
           'There are at most two boundary paths of logarithmic length. Every accepted subtree is reported by visiting its leaves and internal nodes. A full binary tree has fewer than twice as many nodes as leaves. This gives O(log n + k) query time, O(n) space and O(n log n) construction.',
@@ -115,7 +115,7 @@ export const chapters: Chapter[] = [
         title: 'Median subdivision and two sorted lists',
         pages: '1–2',
         body: [
-          'A two-dimensional k-d tree recursively splits a cell by alternating vertical and horizontal median lines. Internal nodes store the split and leaves own individual points. Use a consistent convention for sites on the line.',
+          'A range tree uses a catalog for each remaining coordinate and has O(logᵈ n) search overhead. As dimension grows, those catalogs and repeated searches become expensive. A two-dimensional k-d tree recursively splits a cell by alternating vertical and horizontal median lines. Internal nodes store the split and leaves own individual points. Use a consistent convention for sites on the line.',
           'Presort the references by x and by y. Split one order at its median, then stably partition the other order using the same memberships. Both children inherit sorted arrays.',
         ],
         proof:
@@ -149,7 +149,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'Map a site (a,b) to the line y = ax − b and a nonvertical line y = mx + c to the point (m,−c). Applying the transform twice recovers the input. A rigid change of axes can avoid a vertical candidate direction for a finite input.',
-          'A line through two sites becomes the vertex where their dual lines meet. A bisecting line leaves floor((n−2)/2) sites on one side and ceil((n−2)/2) on the other. Search for that balance at a dual vertex.',
+          'Assume no three sites are collinear. A line through two sites becomes the vertex where their dual lines meet. A bisecting line leaves floor((n−2)/2) sites on one side and ceil((n−2)/2) on the other. Search for that balance at a dual vertex.',
         ],
         proof:
           'The sign of b − ma − c is also the sign of (−c) − (am − b). Thus a primal site above a line corresponds to a dual point above the dual line of that site. Incidence follows by setting the residual to zero.',
@@ -159,7 +159,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'An arrangement subdivides the plane into vertices at intersections, edges along the input lines, and faces between them. The level convention here counts lines strictly above a point. From the level of a vertex in general position, the number below is n−2 minus its level.',
-          'Along a line, crossing a second line changes the count on the open intervals by one. At a vertex omit both incident lines. Once the ordered arrangement is available, scanning all lines computes all vertex levels in O(n²) time.',
+          'A direct count for all pairs of primal sites takes O(n³). In the dual arrangement, first count at the leftmost intersection on each line in O(n) time. Along a line, crossing a second line changes the count on the open intervals by one. At a vertex omit both incident lines. Once the ordered arrangement is available, scanning all lines computes all vertex levels in O(n²) time.',
         ],
       },
       {
@@ -174,10 +174,10 @@ export const chapters: Chapter[] = [
         title: 'Why zone complexity is linear',
         pages: '2–3',
         body: [
-          'For the proof, turn the inserted line horizontal and consider the upper and lower parts separately. Tag the two sides of each old line. A boundary walk on one side produces a sequence on at most 2m tags with no immediate repetition and no alternating subsequence a,b,a,b.',
+          'For the proof, turn the inserted line horizontal and consider the upper and lower parts separately. For the upper zone, walk clockwise from left to right. Record the lower-side tag on a line of positive slope and the upper-side tag on a line of negative slope. This records at least half of the upper boundary edges. The resulting sequence has at most 2m distinct tags, no consecutive equal tags and no alternating subsequence a,b,a,b.',
         ],
         proof:
-          'Between successive appearances of a tag a, the gaps have disjoint sets of other tags. A tag in two gaps would alternate with a. This noninterleaving bounds a reduced sequence on k tags by 2k−1 (equivalently, the lecture represents it by a forest of full binary trees). The walk bounds the boundary edges by a constant multiple of the sequence length. The same reasoning applies on the other side.',
+          'Let the first tag appear r times. The r blocks following these occurrences have disjoint alphabets, since a repeated tag in two blocks would alternate with the first tag. At least r−1 blocks are nonempty. By induction on the number k of distinct tags, their total length is at most 2(k−1)−(r−1). Restoring the r occurrences gives at most 2k−1. Apply the same bound below the line.',
       },
     ],
   },
@@ -206,7 +206,7 @@ export const chapters: Chapter[] = [
         title: 'A decision DAG over a changing map',
         pages: '2',
         body: [
-          'An x-node compares a query with an endpoint’s x-coordinate. A segment node tests which side of an edge contains the query. Each leaf points to one current trapezoid. The geometry in an internal node encodes a comparison and its region can change over the construction.',
+          'An x-node compares a query with an endpoint’s x-coordinate. A segment node tests which side of an edge contains the query. Each leaf points to one current trapezoid. An internal node stores a comparison. Several history paths can reach the same node, and a current trapezoid is represented at a leaf.',
           'Locate the left endpoint of a new edge and walk along its zone from left to right. An edge entirely inside one cell creates up to two endpoint caps and one cell on either side of the segment.',
         ],
       },
@@ -214,7 +214,7 @@ export const chapters: Chapter[] = [
         title: 'Replacing and sharing leaves',
         pages: '2–3',
         body: [
-          'Replace each destroyed leaf by the local x- and segment decisions required for that portion of the inserted edge. Omit endpoint tests when the endpoint is outside that cell. Merge neighboring fragments on a side when no vertical wall separates them.',
+          'Replace each destroyed leaf by the local x- and segment decisions required for that portion of the inserted edge. Use an endpoint test only when that endpoint creates a new vertical boundary inside the old cell. An endpoint shared with an earlier edge may already have its wall. Merge neighboring fragments on a side when no vertical wall separates them.',
           'Merged fragments from several old cells use one new leaf. Its multiple incoming links explain why the structure is a directed acyclic graph. Queries follow one path to the current cell.',
         ],
       },
@@ -238,7 +238,7 @@ export const chapters: Chapter[] = [
           'Condition on the unordered set of the first i inserted segments. Its last arrival is uniform among those i choices. Consider deleting that edge from the current map. The cell of q can change only when the deleted segment defines its ceiling, floor, left wall or right wall.',
         ],
         proof:
-          'At most four candidates can matter, so the probability of changing this cell is at most 4/i. Each insertion contributes at most three new decisions to a fixed path. By linearity of expectation, the expected number of decisions is at most 12 times the harmonic sum Hₙ, hence O(log n). This is a bound on a fixed query’s expected path.',
+          'A wall can disappear only if its defining endpoint disappears with the deleted edge. If another edge shares that endpoint, its extension survives. At most four candidates can matter, so the probability of changing this cell is at most 4/i. Each insertion contributes at most three new decisions to a fixed path. By linearity of expectation, the expected number of decisions is at most 12 times the harmonic sum Hₙ, hence O(log n). This is a bound on a fixed query’s expected path.',
       },
       {
         title: 'Counting structure size and construction cost',

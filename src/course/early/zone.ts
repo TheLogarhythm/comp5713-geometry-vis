@@ -1,5 +1,5 @@
-import type { Frame, Mark } from '../types.ts'
-import { clip, area, line, poly, type P, type Difficulty } from './graphics.ts'
+import type { Difficulty, Frame, Mark } from '../types.ts'
+import { clip, area, line, poly, type P } from './graphics.ts'
 
 type L = { m: number; b: number }
 const side = (l: L, [x, y]: P) => y - l.m * x - l.b
