@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import { useContext } from 'react'
+import { CaseBar, CaseContext } from './CaseBar'
 import './example.css'
 
 interface TraceStep {
@@ -19,6 +21,8 @@ interface ExampleProps {
   notes: { title: string; body: string }[]
   resetKey: string
   initialStep?: number
+  actionLabel?: string
+  keyStep?: (index: number) => boolean
 }
 
 function TransportIcon({ name }: { name: 'play' | 'pause' | 'previous' | 'next' }) {
@@ -205,7 +209,10 @@ export function Example({
   notes,
   resetKey,
   initialStep = 0,
+  actionLabel,
+  keyStep,
 }: ExampleProps) {
+  const context = useContext(CaseContext)
   const last = Math.max(0, steps.length - 1)
   const clamp = (n: number) => Math.max(0, Math.min(last, n))
   const [transport, setTransport] = useState(() => ({
@@ -242,11 +249,20 @@ export function Example({
     }))
   }
   const step = steps[index]
+  const nextKey = keyStep ? steps.findIndex((_, i) => i > index && keyStep(i)) : -1
   return (
     <article className="example-page">
       <nav className="example-crumb" aria-label="Breadcrumb">
         <a href="#/">Course map</a>
         <span aria-hidden="true">/</span>
+        {context && (
+          <>
+            <a href={'#/lectures/' + String(context.lecture).padStart(2, '0')}>
+              Lecture {String(context.lecture).padStart(2, '0')}
+            </a>
+            <span aria-hidden="true">/</span>
+          </>
+        )}
         <span aria-current="page">{title}</span>
       </nav>
       <header className="example-heading">
@@ -254,6 +270,7 @@ export function Example({
         <h1>{title}</h1>
         <div>{question}</div>
       </header>
+      <CaseBar />
       <div className="example-columns">
         <div className="example-workbench">
           {step && <div className="example-stage">{canvas(index)}</div>}
@@ -276,7 +293,11 @@ export function Example({
                   onChange={(e) => seek(Number(e.target.value))}
                 />
               </div>
-              <p className="example-message" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+              <p
+                className="example-message"
+                aria-live={playing ? 'off' : 'polite'}
+                aria-atomic="true"
+              >
                 {step.message}
               </p>
               <div className="example-transport">
@@ -310,6 +331,16 @@ export function Example({
                 >
                   <TransportIcon name="next" />
                 </button>
+                {actionLabel && (
+                  <button
+                    className="key-step"
+                    type="button"
+                    disabled={nextKey < 0}
+                    onClick={() => seek(nextKey)}
+                  >
+                    {actionLabel}
+                  </button>
+                )}
                 <label className="example-speed">
                   Speed{' '}
                   <select

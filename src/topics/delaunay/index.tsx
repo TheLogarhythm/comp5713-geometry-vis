@@ -3,8 +3,12 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { Example } from '../../player/Example'
 import { isConvexCyclic, localEdgeFlip } from './edgeFlip'
 import type { Point } from './edgeFlip'
-import source from './edgeFlip.ts?raw'
+import { standaloneSource } from '../../course/middle/source'
+import predicateSource from '../../geometry/incircle.ts?raw'
+import edgeSource from './edgeFlip.ts?raw'
 import './lesson.css'
+
+const source = standaloneSource(predicateSource, edgeSource)
 
 const A = { x: 0, y: 0 },
   B = { x: 2, y: 0 },

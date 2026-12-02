@@ -5,6 +5,8 @@ import type { Site } from './algorithm'
 import source from './algorithm.ts?raw'
 import HullPlot from './HullPlot'
 import './hull.css'
+import { challengePoints } from './challenge'
+import type { Difficulty } from '../../course/types'
 
 function label(index: number): string {
   let name = ''
@@ -28,6 +30,7 @@ const presets = {
       [4, 0],
     ]),
   },
+  challenge: { name: 'Cascading pops · 22 sites', points: challengePoints },
   boundary: {
     name: 'Collinear boundary',
     points: sites([
@@ -72,9 +75,10 @@ const notes = [
   },
 ]
 
-export default function Hull() {
-  const [preset, setPreset] = useState<Preset>('exercise')
-  const [points, setPoints] = useState<Site[]>(presets.exercise.points)
+export default function Hull({ difficulty = 'simple' }: { difficulty?: Difficulty }) {
+  const start = difficulty === 'challenge' ? 'challenge' : 'exercise'
+  const [preset, setPreset] = useState<Preset>(start)
+  const [points, setPoints] = useState<Site[]>(presets[start].points)
   const [keepBoundary, setKeepBoundary] = useState(false)
   const [selected, select] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
@@ -143,7 +147,16 @@ export default function Hull() {
       steps={trace}
       pseudocode={code}
       source={source}
-      initialStep={initialStep}
+      initialStep={
+        preset === 'challenge'
+          ? Math.max(
+              0,
+              trace.findIndex((s) => s.line === 4 && s.candidate?.id === 'O'),
+            )
+          : initialStep
+      }
+      actionLabel="Next pop"
+      keyStep={(i) => trace[i].line === 5}
       resetKey={JSON.stringify([points, keepBoundary, revision])}
       notes={notes}
       controls={

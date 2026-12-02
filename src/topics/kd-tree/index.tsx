@@ -6,28 +6,13 @@ import type { Frame, KdNode, Rect, Site } from './algorithm'
 import source from './algorithm.ts?raw'
 import './style.css'
 
-const domain: Rect = { left: 0, right: 100, bottom: 0, top: 60 }
-const sites: Site[] = [
-  { id: 'A', x: 11, y: 14 },
-  { id: 'B', x: 23, y: 55 },
-  { id: 'C', x: 31, y: 33 },
-  { id: 'D', x: 44, y: 20 },
-  { id: 'E', x: 58, y: 48 },
-  { id: 'F', x: 67, y: 12 },
-  { id: 'G', x: 78, y: 37 },
-  { id: 'H', x: 89, y: 53 },
-]
-const presets: Record<string, { label: string; box: Rect }> = {
-  exercise: { label: 'Review 07 · Range query', box: { left: 0, right: 64, bottom: 0, top: 40 } },
-  boundary: { label: 'Site on the boundary', box: { left: 31, right: 67, bottom: 12, top: 33 } },
-  full: { label: 'All sites', box: domain },
-  empty: { label: 'Empty result', box: { left: 80, right: 96, bottom: 8, top: 20 } },
-}
-const root = buildTree(sites, domain)!
+import { domain, simpleSites, clusteredSites, simpleQueries, challengeQueries } from './cases'
+import type { Difficulty } from '../../course/types'
+
 function flatten(node: KdNode): KdNode[] {
   return [node, ...(node.children?.flatMap(flatten) ?? [])]
 }
-const nodes = flatten(root)
+
 const bounded = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
 const X = (x: number) => 45 + 4.6 * x
 const Y = (y: number) => 309 - 4.6 * y
@@ -61,7 +46,19 @@ function shiftRect(box: Rect, grip: Grip, dx: number, dy: number): Rect {
 }
 type Waypoint = { id: number; grip: Grip; x: number; y: number; box: Rect }
 
-function Plot({ box, frame, change }: { box: Rect; frame: Frame; change: (b: Rect) => void }) {
+function Plot({
+  box,
+  frame,
+  change,
+  sites,
+  nodes,
+}: {
+  box: Rect
+  frame: Frame
+  change: (b: Rect) => void
+  sites: Site[]
+  nodes: KdNode[]
+}) {
   const svg = useRef<SVGSVGElement>(null)
   const drag = useRef<Waypoint | null>(null)
   function position(event: PointerEvent<SVGElement>) {
@@ -103,7 +100,9 @@ function Plot({ box, frame, change }: { box: Rect; frame: Frame; change: (b: Rec
         className="kd-plot-svg"
         ref={svg}
         viewBox="0 0 538 340"
-        aria-label="Spatial partitions of eight labeled sites and a movable query rectangle"
+        aria-label={
+          'Spatial partitions of ' + sites.length + ' sites and a movable query rectangle'
+        }
         onPointerMove={move}
         onLostPointerCapture={() => {
           drag.current = null
@@ -186,9 +185,16 @@ function Plot({ box, frame, change }: { box: Rect; frame: Frame; change: (b: Rec
                 <circle className="kd-focus-ring" cx={X(s.x)} cy={Y(s.y)} r="9" />
               )}
               <circle className="kd-site-dot" cx={X(s.x)} cy={Y(s.y)} r="4.5" />
-              <text x={X(s.x) + 8} y={Y(s.y) - 5}>
-                {s.id}
-              </text>
+              <title>
+                {s.id} ({s.x}, {s.y})
+              </title>
+              {(sites.length <= 10 ||
+                current?.site?.id === s.id ||
+                frame.reported.includes(s.id)) && (
+                <text x={X(s.x) + 8} y={Y(s.y) - 5}>
+                  {s.id}
+                </text>
+              )}
             </g>
           ))}
         </g>
@@ -235,18 +241,26 @@ function Plot({ box, frame, change }: { box: Rect; frame: Frame; change: (b: Rec
   )
 }
 
-const centers = new Map<string, number>()
-let leafCount = 0
-function treeLayout(node: KdNode): number {
-  const x = node.children
-    ? (treeLayout(node.children[0]) + treeLayout(node.children[1])) / 2
-    : 18 + leafCount++ * 40
-  centers.set(node.id, x)
-  return x
-}
-treeLayout(root)
-const row = (n: KdNode) => 15 + 29 * (n.id.length - 1)
-function TreeState({ frame }: { frame: Frame }) {
+function TreeState({ frame, root }: { frame: Frame; root: KdNode }) {
+  // A local four-level window keeps leaf labels readable in the 32-site case.
+  let visible = root
+  const activeId = frame.node?.id ?? 'R'
+  while (activeId.length - visible.id.length > 3 && visible.children) {
+    visible = visible.children[Number(activeId[visible.id.length])]
+  }
+  const nodes: KdNode[] = []
+  const centers = new Map<string, number>()
+  function layout(n: KdNode, depth: number, left: number, right: number) {
+    nodes.push(n)
+    centers.set(n.id, (left + right) / 2)
+    if (depth < 3 && n.children) {
+      const mid = (left + right) / 2
+      layout(n.children[0], depth + 1, left, mid)
+      layout(n.children[1], depth + 1, mid, right)
+    }
+  }
+  layout(visible, 0, 0, 320)
+  const row = (n: KdNode) => 15 + 29 * (n.id.length - visible.id.length)
   return (
     <div className="kd-state">
       <div className="kd-metrics">
@@ -269,15 +283,17 @@ function TreeState({ frame }: { frame: Frame }) {
       >
         <g className="kd-connectors">
           {nodes.map((n) =>
-            n.children?.map((child) => (
-              <line
-                key={child.id}
-                x1={centers.get(n.id)}
-                y1={row(n)}
-                x2={centers.get(child.id)}
-                y2={row(child)}
-              />
-            )),
+            n.children
+              ?.filter((child) => centers.has(child.id))
+              .map((child) => (
+                <line
+                  key={child.id}
+                  x1={centers.get(n.id)}
+                  y1={row(n)}
+                  x2={centers.get(child.id)}
+                  y2={row(child)}
+                />
+              )),
           )}
         </g>
         {nodes.map((n) => (
@@ -308,6 +324,11 @@ function TreeState({ frame }: { frame: Frame }) {
           </g>
         ))}
       </svg>
+      {root.children && flatten(root).length > 16 && (
+        <p className="kd-output">
+          Tree window · cell {visible.id}. Internal nodes continue below the last row.
+        </p>
+      )}
       <div className="kd-output">
         Output <strong>{frame.reported.join(' · ') || '∅'}</strong>
       </div>
@@ -326,7 +347,7 @@ const pseudocode = [
 const notes = [
   {
     title: 'Input',
-    body: 'Eight sites lie in a closed rectangular domain. Median splits alternate between x and y. Every site belongs to exactly one leaf.',
+    body: 'The sites lie in a closed rectangular domain. Median splits alternate between x and y. Every site belongs to exactly one leaf.',
   },
   {
     title: 'Why it works',
@@ -341,10 +362,18 @@ const notes = [
     body: 'Move the query so it contains an entire child cell. Predict how many cell comparisons can be skipped. The course exercise generalizes the bound to O(n^(1−1/d) + k) in fixed dimension d.',
   },
 ]
-export default function KdTree() {
-  const [box, setBox] = useState<Rect>(presets.exercise.box)
-  const [preset, setPreset] = useState('exercise')
-  const steps = useMemo(() => rangeQuery(root, box), [box])
+export default function KdTree({ difficulty = 'simple' }: { difficulty?: Difficulty }) {
+  const challenge = difficulty === 'challenge'
+  const sites = challenge ? clusteredSites : simpleSites
+  const presets: Record<string, { label: string; box: Rect }> = challenge
+    ? challengeQueries
+    : simpleQueries
+  const initial = challenge ? 'cluster' : 'exercise'
+  const root = useMemo(() => buildTree(sites, domain)!, [sites])
+  const nodes = useMemo(() => flatten(root), [root])
+  const [box, setBox] = useState<Rect>(presets[initial].box)
+  const [preset, setPreset] = useState(initial)
+  const steps = useMemo(() => rangeQuery(root, box), [root, box])
   const resetKey = [box.left, box.right, box.bottom, box.top].join('/')
   function change(next: Rect) {
     if (
@@ -382,8 +411,12 @@ export default function KdTree() {
       pseudocode={pseudocode}
       source={source}
       resetKey={resetKey}
-      canvas={(i) => <Plot box={box} frame={steps[i]} change={change} />}
-      state={(i) => <TreeState frame={steps[i]} />}
+      actionLabel="Next prune"
+      keyStep={(i) => steps[i].action === 'prune'}
+      canvas={(i) => (
+        <Plot sites={sites} nodes={nodes} box={box} frame={steps[i]} change={change} />
+      )}
+      state={(i) => <TreeState root={root} frame={steps[i]} />}
       notes={notes}
       controls={
         <div className="kd-controls">
