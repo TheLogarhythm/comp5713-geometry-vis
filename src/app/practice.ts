@@ -16,6 +16,12 @@ export const practice: Record<number, string[]> = {
   16: ['E12', 'Review 22', 'Review 23'],
   17: ['E13', 'E14', 'Review 24', 'Review 25', 'Review 26'],
 }
+export function exerciseHref(id: string) {
+  return id.startsWith('Review ')
+    ? '#/exercises/review-' + id.slice('Review '.length)
+    : '#/exercises?q=' + encodeURIComponent(id)
+}
+
 export const lectureByExercise = new Map<string, number>()
 for (const [number, ids] of Object.entries(practice)) {
   for (const id of ids) lectureByExercise.set(id, Number(number))

@@ -1,0 +1,115 @@
+.review-page {
+  padding-block: clamp(2rem, 5vw, 4.25rem) 5rem;
+}
+.review-heading,
+.review-reading {
+  max-width: 48rem;
+}
+.review-heading {
+  margin: 2.25rem 0 1.55rem;
+}
+.review-heading h1 {
+  font: 400 clamp(2.65rem, 5.2vw, 4.55rem) / 1.03 var(--serif);
+  letter-spacing: -0.035em;
+  margin: 0.45rem 0 0;
+}
+.review-reading {
+  font-size: 1.02rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.review-prompt {
+  margin: 0 0 1.8rem;
+}
+.review-prompt h2,
+.review-content h3 {
+  font: 600 0.95rem/1.45 var(--sans);
+  margin: 0 0 0.45rem;
+}
+.review-prompt p,
+.review-content p {
+  margin: 0;
+}
+.review-disclosure {
+  border-top: 1px solid var(--line);
+}
+.review-disclosure:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.review-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+  padding: 0.9rem 0.15rem;
+  font-weight: 600;
+}
+.review-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.review-disclosure > summary:hover {
+  color: var(--blue);
+}
+.review-disclosure > summary svg {
+  color: var(--muted);
+}
+.review-disclosure[open] > summary svg {
+  transform: rotate(180deg);
+}
+.review-content {
+  padding: 0 0.15rem 1.35rem;
+}
+.review-idea {
+  border-left: 3px solid var(--blue);
+  background: var(--surface-soft);
+  padding: 0.7rem 1rem;
+}
+.review-content section {
+  margin-top: 1.3rem;
+}
+.review-content p + p,
+.review-content li + li {
+  margin-top: 0.6rem;
+}
+.review-content ol,
+.review-content ul {
+  margin: 0;
+  padding-left: 1.45rem;
+}
+.review-content pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--surface-soft);
+  overflow-x: auto;
+  font: 400 0.86rem/1.63 var(--mono);
+}
+.review-content pre code {
+  font: inherit;
+}
+.review-flip {
+  background: var(--surface-soft);
+  border-radius: 0.4rem;
+  padding: 0.65rem;
+  margin: 0.5rem 0 0.85rem;
+}
+.review-flip svg {
+  display: block;
+  width: 100%;
+  max-width: 29rem;
+  margin: auto;
+}
+.review-flip text {
+  fill: var(--ink);
+  font: 13px var(--mono);
+}
+.review-reading .practice-links {
+  margin-block: 1.2rem;
+}
+.review-reading .lecture-pager a[rel='next'] {
+  margin-left: auto;
+  text-align: right;
+}

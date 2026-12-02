@@ -17,7 +17,7 @@ import {
   specialCases,
 } from './registry'
 import type { Chapter, Difficulty } from './types'
-import { practice } from '../app/practice'
+import { exerciseHref, practice } from '../app/practice'
 
 const two = (n: number) => String(n).padStart(2, '0')
 
@@ -27,7 +27,7 @@ function RelatedExercises({ ids }: { ids: string[] }) {
     <div className="chapter-practice">
       <span>Exercises</span>
       {ids.map((id) => (
-        <a key={id} href={'#/exercises?q=' + encodeURIComponent(id)}>
+        <a key={id} href={exerciseHref(id)}>
           {id} <Icon name="arrow" size={14} />
         </a>
       ))}

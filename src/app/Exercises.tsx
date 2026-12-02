@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { exercises, groups } from './catalog'
 import type { Exercise } from './catalog'
-import { lectureByExercise, companionExample } from './practice'
+import { lectureByExercise, companionExample, exerciseHref } from './practice'
+import { Icon } from './Artwork'
 import './exercises.css'
 
 type SetName = 'all' | 'review' | 'companion'
@@ -54,9 +55,43 @@ function matches(e: Exercise, search: Search) {
   return phrase.split(/\s+/).every((word) => haystack.includes(word))
 }
 
-function ExerciseRow({ item }: { item: Exercise }) {
+export function ExerciseLinks({ item }: { item: Exercise }) {
   const chapter = lectureByExercise.get(item.id)
   const related = companionExample[item.id]
+  return (
+    <div className="practice-links">
+      {chapter && (
+        <a href={'#/lectures/' + String(chapter).padStart(2, '0')}>
+          Read lecture {String(chapter).padStart(2, '0')}
+        </a>
+      )}
+      {related && !item.example && (
+        <a href={'#/examples/' + related + '?case=simple'}>Explore related example</a>
+      )}
+      {item.example && (
+        <a href={'#/examples/' + item.example + '?preset=exercise'}>
+          Open {exampleNames[item.example]} example
+        </a>
+      )}
+    </div>
+  )
+}
+
+function ExerciseRow({ item }: { item: Exercise }) {
+  if (isReview(item)) {
+    return (
+      <article className="ex-entry">
+        <a className="ex-problem-link" href={exerciseHref(item.id)}>
+          <span className="ex-id">{item.id}</span>
+          <span className="ex-title">
+            {item.title}
+            <span className="ex-topic">{groups[item.group]}</span>
+          </span>
+          <Icon name="arrow" size={16} />
+        </a>
+      </article>
+    )
+  }
   return (
     <article className="ex-entry">
       <details>
@@ -81,21 +116,7 @@ function ExerciseRow({ item }: { item: Exercise }) {
         </summary>
         <div className="ex-hint">
           <p>{item.hint}</p>
-          <div className="practice-links">
-            {chapter && (
-              <a href={'#/lectures/' + String(chapter).padStart(2, '0')}>
-                Read lecture {String(chapter).padStart(2, '0')}
-              </a>
-            )}
-            {related && !item.example && (
-              <a href={'#/examples/' + related + '?case=simple'}>Explore related example</a>
-            )}
-            {item.example && (
-              <a href={'#/examples/' + item.example + '?preset=exercise'}>
-                Open {exampleNames[item.example]} example
-              </a>
-            )}
-          </div>
+          <ExerciseLinks item={item} />
         </div>
       </details>
     </article>
@@ -126,7 +147,8 @@ export default function Exercises() {
       <header className="ex-heading">
         <h1>Exercises</h1>
         <p>
-          Work through the review and companion sets. Open a hint when you need a starting point.
+          Each review problem includes a hint and a worked solution. The companion set offers
+          additional practice.
         </p>
       </header>
       <div className="ex-tools">

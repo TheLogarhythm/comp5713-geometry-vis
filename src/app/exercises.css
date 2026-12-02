@@ -121,7 +121,8 @@
 .ex-entry {
   border-bottom: 1px solid var(--line, #d3d8d6);
 }
-.ex-entry summary {
+.ex-entry summary,
+.ex-problem-link {
   display: grid;
   align-items: center;
   grid-template-columns: clamp(5.1rem, 13%, 9rem) 1fr auto;
@@ -131,14 +132,23 @@
   padding: 1.05rem 0.45rem;
   transition: background-color 0.14s;
 }
+.ex-problem-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+.ex-problem-link > svg {
+  color: var(--blue);
+}
 .ex-entry summary::-webkit-details-marker {
   display: none;
 }
 .ex-entry summary:hover,
+.ex-problem-link:hover,
 .ex-entry details[open] {
   background: var(--surface-soft);
 }
 .ex-entry summary:focus-visible,
+.ex-problem-link:focus-visible,
 .ex-filters button:focus-visible,
 .ex-empty button:focus-visible,
 .ex-hint a:focus-visible {
@@ -216,7 +226,8 @@
     max-width: none;
     flex-basis: 100%;
   }
-  .ex-entry summary {
+  .ex-entry summary,
+  .ex-problem-link {
     grid-template-columns: 4.55rem 1fr auto;
     gap: 0.5rem;
   }
@@ -235,7 +246,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ex-entry summary {
+  .ex-entry summary,
+  .ex-problem-link {
     transition: none;
   }
 }

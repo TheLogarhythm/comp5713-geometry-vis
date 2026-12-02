@@ -2,7 +2,7 @@
 
 [Open the course map](https://thelogarhythm.github.io/comp5713-geometry-vis/)
 
-An interactive companion to [HKUST COMP5713 Computational Geometry](https://researchportal.hkust.edu.hk/en/courses/2026-27-fall-comp5713-computational-geometry/), taught by [Professor Siu-Wing Cheng](https://www.cse.ust.hk/~scheng/) in Fall 2026. The site covers 19 lectures and 30 interactive examples. Each lecture has an annotated reading guide, proof ideas and page references to the original course note. The exercise index links the 26 review and 14 companion exercises to their chapters.
+An interactive companion to [HKUST COMP5713 Computational Geometry](https://researchportal.hkust.edu.hk/en/courses/2026-27-fall-comp5713-computational-geometry/), taught by [Professor Siu-Wing Cheng](https://www.cse.ust.hk/~scheng/) in Fall 2026. The site covers 19 lectures and 30 interactive examples. Each lecture has an annotated reading guide, proof ideas and page references to the original course note. All 26 [review problems](https://thelogarhythm.github.io/comp5713-geometry-vis/#/exercises?set=review) include a hint and a worked solution. The exercise index also includes 14 companion exercises.
 
 ## Run locally
 
@@ -55,6 +55,7 @@ Relative assets and hash routes support project sites at `/<repository>/`, inclu
 | `src/topics/{hull,kd-tree,delaunay}/` | Geometry implementations, example views, presets, and algorithm tests |
 | `src/course/{early,middle,advanced}/` | Chapter sections, original computed examples, source references and algorithm tests |
 | `src/course/` | Chapter and example navigation, vector plots, and the Three.js renderer |
+| `src/review/` | Review problem statements, worked solutions and proof diagrams |
 | `src/player/` | Shared timeline, playback, pseudocode and source views |
 | `tests/` | End-to-end browser checks |
 | `public/font-licenses/` | Font attribution and redistribution licenses |

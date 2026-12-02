@@ -10,6 +10,8 @@ import AppearanceToggle from './app/AppearanceToggle'
 import Home from './app/Home'
 import Exercises from './app/Exercises'
 import './course/course.css'
+import { exercises } from './app/catalog'
+const ReviewPage = lazy(() => import('./review/ReviewPage'))
 const Pages = lazy(() => import('./course/Pages'))
 
 function readRoute() {
@@ -32,15 +34,19 @@ function App() {
   const route = (hash.split('?')[0] || '#/').slice(1)
   const isMap = route === '/' || route === ''
   const isExercise = route === '/exercises'
+  const reviewMatch = /^\/exercises\/review-(\d{2})$/.exec(route)
+  const review = reviewMatch && exercises.find((e) => e.id === 'Review ' + reviewMatch[1])
   const courseRoute =
     route === '/examples' || route.startsWith('/examples/') || route.startsWith('/lectures/')
   const title = isMap
     ? 'Course map'
-    : isExercise
-      ? 'Exercises'
-      : courseRoute
-        ? ''
-        : 'Page not found'
+    : review
+      ? review.id + ' · ' + review.title
+      : isExercise
+        ? 'Exercises'
+        : courseRoute
+          ? ''
+          : 'Page not found'
   useEffect(() => {
     if (title) document.title = title + ' · Computational Geometry Vis'
     window.scrollTo(0, 0)
@@ -76,7 +82,7 @@ function App() {
               <Icon name="layers" size={16} />
               Examples
             </a>
-            <a href="#/exercises" aria-current={isExercise ? 'page' : undefined}>
+            <a href="#/exercises" aria-current={isExercise || review ? 'page' : undefined}>
               <Icon name="book" size={16} />
               Exercises
             </a>
@@ -88,7 +94,7 @@ function App() {
         <Home />
       ) : isExercise ? (
         <Exercises />
-      ) : courseRoute ? (
+      ) : courseRoute || review ? (
         <Suspense
           fallback={
             <main id="main" className="container view-loading">
@@ -96,7 +102,11 @@ function App() {
             </main>
           }
         >
-          <Pages route={route} hash={hash} />
+          {review ? (
+            <ReviewPage key={review.id} item={review} />
+          ) : (
+            <Pages route={route} hash={hash} />
+          )}
         </Suspense>
       ) : (
         <main id="main" className="container empty">
