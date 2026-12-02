@@ -1,6 +1,6 @@
 import { incirclePosition } from '../../geometry/incircle.ts'
 import type { CirclePosition } from '../../geometry/incircle.ts'
-import { insideTriangle } from './planar.ts'
+import { insideTriangle, orient } from './planar.ts'
 import type { P2, Triangle } from './planar.ts'
 export interface HistoryNode {
   tri: Triangle
@@ -19,10 +19,14 @@ export interface InsertionEvent {
 
 // The first three real sites enclose the others. Presets avoid edge hits and circle ties.
 export function insertSites(sites: P2[]) {
+  if (sites.length < 3 || orient(sites[0], sites[1], sites[2]) === 0)
+    throw Error('The seed must contain three noncollinear sites.')
   const history: HistoryNode[] = [{ tri: [0, 1, 2], children: [] }]
   const live = new Set([0])
   const events: InsertionEvent[] = []
   const locate = (q: P2) => {
+    if (!insideTriangle(q, history[0].tri, sites))
+      throw Error('Query lies outside the enclosing triangle.')
     const path = [0]
     while (history[path[path.length - 1]].children.length) {
       const next = history[path[path.length - 1]].children.find((id) =>
@@ -59,6 +63,8 @@ export function insertSites(sites: P2[]) {
     const path = locate(sites[p]),
       parent = path[path.length - 1]
     const tri = history[parent].tri
+    if (tri.some((vertex, i) => orient(sites[vertex], sites[tri[(i + 1) % 3]], sites[p]) === 0))
+      throw Error('Insertion on an existing edge needs a separate edge split.')
     save('locate', { local: tri })
     const split: Triangle[] = []
     for (let e = 0; e < 3; e++) {

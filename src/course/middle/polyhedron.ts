@@ -14,6 +14,8 @@ export interface HullEvent {
 
 export function hull3D(points: V3[]) {
   // This input begins with four affinely independent points, in general position.
+  if (points.length < 4 || side3(points[0], points[1], points[2], points[3]) === 0)
+    throw Error('The first four sites must span a tetrahedron.')
   const inside = times(0.25, points.slice(0, 4).reduce(plus, [0, 0, 0] as V3))
   const faceSide = (tri: Triangle, i: number) =>
     side3(points[tri[0]], points[tri[1]], points[tri[2]], points[i])
@@ -21,7 +23,7 @@ export function hull3D(points: V3[]) {
     side3(points[a], points[b], points[c], inside) > 0 ? [a, c, b] : [a, b, c]
   const face = (tri: Triangle, candidates: Iterable<number>): Facet => ({
     tri,
-    conflicts: new Set([...candidates].filter((i) => faceSide(tri, i) > 1e-9)),
+    conflicts: new Set([...candidates].filter((i) => faceSide(tri, i) > 0)),
   })
   const rest = points.map((_, i) => i).slice(4)
   let faces = [

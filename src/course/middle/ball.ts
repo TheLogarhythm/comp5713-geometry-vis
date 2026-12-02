@@ -1,4 +1,5 @@
 import { plus, minus, times, dot, cross, distance3 } from './space.ts'
+import { withinRadius } from './radius.ts'
 import type { V3 } from './space.ts'
 export type Ball = { center: V3; radius: number; support: number[] }
 
@@ -13,11 +14,11 @@ function through(points: V3[], ids: number[]): Ball | undefined {
         uv = cross(u, v),
         u2 = dot(u, u),
         v2 = dot(v, v)
-      if (dot(uv, uv) < 1e-12) return
+      if (dot(uv, uv) === 0) return
       if (d) {
         const w = minus(d, a),
           det = dot(u, cross(v, w))
-        if (Math.abs(det) < 1e-10) return
+        if (det === 0) return
         offset = times(
           0.5 / det,
           plus(plus(times(u2, cross(v, w)), times(v2, cross(w, u))), times(dot(w, w), uv)),
@@ -40,7 +41,7 @@ export function exactBall(points: V3[], subset: number[]): Ball {
       if (
         ball &&
         (!best || ball.radius < best.radius) &&
-        subset.every((i) => distance3(points[i], ball.center) <= ball.radius + 1e-8)
+        subset.every((i) => withinRadius(distance3(points[i], ball.center), ball.radius))
       )
         best = ball
     }
@@ -53,7 +54,8 @@ export function exactBall(points: V3[], subset: number[]): Ball {
 }
 
 export function growCoreset(points: V3[], epsilon: number) {
-  if (!points.length || epsilon <= 0) throw Error('Supply sites and a positive tolerance')
+  if (!points.length || !Number.isFinite(epsilon) || epsilon <= 0)
+    throw Error('Supply sites and a positive tolerance')
   const farthest = (c: V3) =>
     points.reduce((best, p, i) => (distance3(p, c) > distance3(points[best], c) ? i : best), 0)
   const other = farthest(points[0])
@@ -69,7 +71,7 @@ export function growCoreset(points: V3[], epsilon: number) {
     const ball = exactBall(points, subset),
       p = farthest(ball.center)
     const d = distance3(ball.center, points[p]),
-      accepted = d <= (1 + epsilon) * ball.radius + 1e-8
+      accepted = withinRadius(d, (1 + epsilon) * ball.radius)
     rounds.push({ subset: [...subset], ball, farthest: p, distance: d, accepted })
     if (accepted) return rounds
     subset.push(p)

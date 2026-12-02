@@ -1,15 +1,14 @@
 import type { CourseExample, Frame, Scene3D, Mark } from '../types'
 import { circle, edges, frame, line, name, point, polygon, siteMarks, tag } from './drawing'
-import { circumcircle, clipCloser, clippedCell } from './planar'
+import { circumcircle, clipCloser, clippedCell, clippedNeighbors } from './planar'
 import type { P2 } from './planar'
 import { beachY, breakpoint, fortuneEvents } from './sweep'
 import { planeSets } from './datasets'
 import type { V3 } from './space'
 import { liftPoint, lowerLiftedFacets } from './lifting'
-import { standaloneSource } from './source'
+import { planarSource, standaloneSource } from './source'
 import liftingSource from './lifting.ts?raw'
 import spaceSource from './space.ts?raw'
-import planarSource from './planar.ts?raw'
 import sweepSource from './sweep.ts?raw'
 
 const box: P2[] = [
@@ -73,15 +72,7 @@ export function voronoiTrace(level: Level, selected = 1) {
     label: 'Cell ' + name(i),
     selectValue: i + 1,
   }))
-  // Only facets sharing a nonzero edge in the clipped view get drawn as visible neighbors.
-  const closeNeighbors = sites.flatMap((b, j) => {
-    if (j === id) return []
-    const a = sites[id]
-    const tied = poly.filter(
-      ([x, y]) => Math.abs(Math.hypot(x - a[0], y - a[1]) - Math.hypot(x - b[0], y - b[1])) < 1e-5,
-    )
-    return tied.length >= 2 ? [j] : []
-  })
+  const closeNeighbors = clippedNeighbors(sites, id, poly)
   frames.push(
     frame(
       3,
@@ -159,7 +150,7 @@ export function beachTrace(level: Level) {
   frames.push(
     frame(
       4,
-      'All events are processed. Finish the unbounded edges at the display boundary.',
+      'The circle centers are the Voronoi vertices. The completed diagram is clipped to the viewing window.',
       [
         ...sites.map((_, i) => polygon(clippedCell(sites, i, box))),
         ...vertices.map((v) => point(v, '', 'accent')),
@@ -321,7 +312,7 @@ export const spatialExamples: CourseExample[] = [
       'insert a site by splitting the arc overhead',
       'schedule the lowest circle point for each converging triple',
       'at a live circle event, remove the middle arc',
-      'finish unbounded rays at the display boundary',
+      'show the final cells clipped to the display window',
     ],
     source: standaloneSource(planarSource, sweepSource),
     run: beachTrace,
@@ -333,7 +324,7 @@ export const spatialExamples: CourseExample[] = [
       },
       {
         title: 'Event maintenance',
-        body: 'The displayed algorithm recomputes the live triples after every event. The optimal sweep updates only adjacent triples in a priority queue and keeps arcs in a balanced tree.',
+        body: 'The inputs have distinct event heights. The trace rescans live triples and draws the final cells by half-plane clipping. The O(n log n) sweep updates adjacent triples in a priority queue and keeps arcs in a balanced tree.',
       },
     ],
   },
@@ -369,7 +360,7 @@ export const spatialExamples: CourseExample[] = [
       },
       {
         title: 'General position',
-        body: 'Four cocircular sites lift to a coplanar face. Either diagonal gives a legal triangulation of such a quadrilateral.',
+        body: 'No four sites in either case are cocircular. Four cocircular sites on an empty circle give one coplanar lower face. Enumerating its triples would produce overlapping triangles, so a triangulation must choose a diagonal.',
       },
     ],
   },

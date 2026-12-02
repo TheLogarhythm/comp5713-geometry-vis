@@ -1,3 +1,6 @@
+import predicateCode from '../../geometry/incircle.ts?raw'
+import planarCode from './planar.ts?raw'
+
 // Inline the same helper modules the trace calls, so the copied snippet runs as one ES module.
 export function standaloneSource(...modules: string[]) {
   return modules
@@ -8,3 +11,5 @@ export function standaloneSource(...modules: string[]) {
     )
     .join('\n\n')
 }
+
+export const planarSource = standaloneSource(predicateCode, planarCode)

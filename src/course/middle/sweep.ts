@@ -26,6 +26,7 @@ export type BeachEvent = {
   radius?: number
   triple?: number[]
 }
+// Site and circle events have distinct sweep heights in these general-position examples.
 export function fortuneEvents(sites: P2[]) {
   const waiting = sites.map((_, i) => i).sort((a, b) => sites[a][1] - sites[b][1])
   const arcs: number[] = [],
@@ -36,10 +37,10 @@ export function fortuneEvents(sites: P2[]) {
     let next: { index: number; d: number; center: P2; radius: number } | undefined
     for (let j = 1; j + 1 < arcs.length; j++) {
       const [a, b, c] = arcs.slice(j - 1, j + 2).map((i) => sites[i])
-      if (orient(a, b, c) <= 1e-8) continue
+      if (orient(a, b, c) <= 0) continue
       const circle = circumcircle(a, b, c)!
       const d = circle.center[1] + circle.radius
-      if (d > height + 1e-7 && (!next || d < next.d)) next = { index: j, d, ...circle }
+      if (d > height && (!next || d < next.d)) next = { index: j, d, ...circle }
     }
     const i = waiting[0]
     if (i !== undefined && (!next || sites[i][1] <= next.d)) {

@@ -29,7 +29,7 @@ export const chapters: Chapter[] = [
         title: 'Site events, circle events and edge construction',
         pages: '2–3',
         body: [
-          'A site event splits the arc directly overhead. Two new breakpoints begin at the same location and trace opposite directions of one bisector. A circle event occurs when the middle of three consecutive arcs vanishes. Its circumcenter fixes a Voronoi vertex; the lowest point on the empty circle gives the event height.',
+          'Assume distinct site and event heights for this sweep. A site event after the first splits the arc directly overhead. Two new breakpoints begin at the same location and trace opposite directions of one bisector. A circle event occurs when the middle of three consecutive arcs vanishes. Its circumcenter fixes a Voronoi vertex; the lowest point on the empty circle gives the event height.',
           'Order pending events by sweep height. Keep the ordered arcs in a balanced tree with adjacent site pairs at internal splits. After each insertion or disappearance, update circle candidates near the change and invalidate candidates whose arcs ceased to be consecutive.',
           'Each event changes a constant number of adjacencies. Locating an arc and editing the queue or tree cost O(log n). There are n site events and O(n) genuine circle events, giving O(n log n) time and O(n) space. Remaining open edges leave the diagram as rays.',
         ],
@@ -53,7 +53,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'Lift p=(u,v) to (u,v,u²+v²). Its tangent plane is z=2ux+2vy−u²−v². At a query x, the height gap from its lift to that tangent equals the squared planar distance to p. The highest tangent at a query identifies a nearest site. Projecting the upper envelope of tangent planes produces the Voronoi diagram.',
-          'A plane through three lifted sites cuts the paraboloid in a curve that projects to their circumcircle. The lower facets of the convex hull of all lifts project to Delaunay triangles.',
+          'A plane through three lifted sites cuts the paraboloid in a curve that projects to their circumcircle. If no four sites are cocircular, the lower facets of the convex hull of all lifts project to Delaunay triangles. An empty circle through four or more sites instead gives a polygonal lower face.',
         ],
         proof:
           'For a circumcircle of center c and radius r, the vertical gap between the paraboloid and the three-point plane at x equals ‖x−c‖²−r². An empty open circumdisk puts every other lift on or above the plane, exactly the lower supporting-plane condition.',
@@ -62,7 +62,7 @@ export const chapters: Chapter[] = [
         title: 'Local improvement and termination',
         pages: '2',
         body: [
-          'Two triangles sharing an interior edge form a candidate for a flip. If the opposite vertex lies strictly inside its neighbor’s circumcircle, exchange the shared diagonal for the other one. In the lifted surface this replaces a nonconvex fold by a lower surface patch. No immediate reverse flip improves it.',
+          'Two adjacent triangles can exchange their diagonal when their union is a convex quadrilateral. If the opposite vertex lies strictly inside its neighbor’s circumcircle, exchange the shared diagonal for the other one. In the lifted surface this replaces a nonconvex fold by a lower surface patch. No immediate reverse flip improves it.',
           'A triangulation is Delaunay exactly when every edge is locally legal. Successive strict flips terminate after O(n²) flips. Delaunay triangulations also maximize the smallest triangle angle; a cocircular tie can leave several maximizers.',
         ],
         proof:
@@ -78,7 +78,7 @@ export const chapters: Chapter[] = [
         title: 'Initialization and local legality',
         pages: '1',
         body: [
-          'Insert sites in uniformly random order. Start from an enclosing triangle. For the lecture’s dummy vertices, use the prescribed symbolic ordering in circle predicates so dummy sites cannot change the Delaunay choices made entirely by real sites. Remove dummy-incident triangles at the end.',
+          'Insert sites in uniformly random order inside a dummy triangle. Taking M larger than every absolute input coordinate, the lecture uses d₁=(3M,0), d₂=(0,3M), d₃=(−3M,−3M). Treat d₁ as outside circles through real sites, d₂ as outside circles through real sites and d₁, and d₃ as outside circles through the preceding sites. This symbolic ordering preserves the real-site triangulation. Remove all faces incident to dummy vertices at the end.',
           'A convex-hull edge is locally legal. For an interior edge uv shared by uvp and uvw, test w against the open circumdisk of uvp. The local-to-global theorem makes this predicate sufficient to certify a full triangulation.',
         ],
       },
@@ -86,7 +86,7 @@ export const chapters: Chapter[] = [
         title: 'Splitting a face and propagating flips',
         pages: '1–2',
         body: [
-          'Locate the triangle containing p, split it into three, and push its former sides onto a stack. Each pending edge is opposite p in a current triangle. If the adjacent opposite site violates the circumcircle test, flip the edge and push the two newly exposed opposite sides.',
+          'In general position, p lies strictly inside one current face. Locate it, split it into three, and push its former sides onto a stack. An insertion exactly on an interior edge would split both incident faces. Each pending edge is opposite p in a current triangle. If the adjacent opposite site violates the circumcircle test, flip the edge and push the two newly exposed opposite sides.',
           'Every triangle created during this insertion contains p. A flip can destroy a triangle produced earlier in the same insertion. When the stack empties, the new triangulation is locally legal everywhere. The examples begin with three actual hull sites enclosing all subsequent sites.',
         ],
       },
@@ -102,11 +102,11 @@ export const chapters: Chapter[] = [
         title: 'Backward analysis of the history',
         pages: '2–3',
         body: [
-          'Condition on the r inserted sites. Each is equally likely to be last, so the expected degree k of the last one is below six by planarity. A split followed by k−3 flips creates 2k−3 triangles in this round. Expected structural change is constant per insertion and the history has expected O(n) size.',
+          'Condition on the r inserted real sites. Each is equally likely to be last. Including the three outer vertices gives 3r+3 edges. The outer vertices contribute at least nine to the degree sum for r ≥ 1, so the mean real-site degree k is below six. A split followed by k−3 flips creates 2k−3 triangles in this round. Expected structural change is constant per insertion and the history has expected O(n) size.',
           'To bound searches, charge inspected history triangles to circumdisk conflicts with future sites. A newly born triangle has three defining sites, one of which was inserted last. Summing the expected conflict charge over all rounds yields O(n log n) total time.',
         ],
         proof:
-          'Given the sampled set, a triangle has probability at most 3/r of being new at round r. Summing its future conflicts and averaging over the uniformly chosen next site gives a factor of 3(n−r)/r times the expected number of its conflicting triangles. Inserting that site destroys these conflict faces. Their expected count is O(1), from the planar degree argument. The resulting harmonic sum is O(n log n).',
+          'Fix the r-site sample. A current triangle is new only if the last insertion supplied one of its three vertices, with probability at most 3/r. Let k count current faces whose circumdisks contain the uniformly chosen next site. The expected conflict charge of newly born faces is at most 3(n−r)E[k]/r. The insertion removes exactly these old conflicts. A split and each flip replace a constant number of faces, so E[k]=O(1) by the degree bound. Summing the charges gives O(n log n).',
       },
     ],
   },
@@ -122,14 +122,14 @@ export const chapters: Chapter[] = [
           'Write D(P,R) for the smallest disk containing P ∪ R while placing the sites in R on its boundary. If a removed site p violates D(P−{p},R), then p must become a boundary constraint in D(P,R).',
         ],
         proof:
-          'If a feasible improved disk kept p strictly inside, one could move its center slightly toward the smaller constrained solution while maintaining p’s containment, contradicting minimality. For empty R, uniqueness also follows from strict reduction of the maximal squared distance at the midpoint of two distinct candidate centers of equal radius.',
+          'Suppose the optimal full disk kept p strictly inside. Move its center a short distance toward the optimum without p. For a fixed boundary anchor s in R, the other boundary sites impose affine bisector equalities, and containment of q is the linear inequality ‖c−q‖² ≤ ‖c−s‖². The move preserves these constraints and p’s slack, while strictly reducing the squared radius. If R is empty, use the maximum squared distance to the remaining sites, also a strictly convex function of c. Both cases contradict optimality.',
       },
       {
         title: 'Randomized boundary recursion',
         pages: '1',
         body: [
           'Process a random permutation recursively. First solve without p. Keep that disk when it already contains p. Otherwise solve again with p added to R. Stop when no sites remain or three boundary sites determine the unique circumdisk. With no remaining sites, zero, one and two constraints require separate base cases.',
-          'If j=3−|R|, a uniformly last site triggers the second recursion with probability at most j/n under the lecture’s general-position assumptions. The expected number of containment checks at the top level is at most 10n.',
+          'If j=3−|R|, a uniformly last site triggers the second recursion with probability at most j/n when no three sites are collinear and no four are cocircular. The expected number of containment checks at the top level is at most 10n.',
         ],
         proof:
           'With T₀(n)=0, condition on the last site to obtain Tⱼ(n) ≤ Tⱼ(n−1)+1+(j/n)Tⱼ₋₁(n−1). Induction gives T₁(n)≤n, T₂(n)≤3n and T₃(n)≤10n. A fixed permutation makes an example reproducible; the expected bound averages over random permutations.',
@@ -144,8 +144,8 @@ export const chapters: Chapter[] = [
         title: 'Approximation and boundary witnesses',
         pages: '1',
         body: [
-          'In ℝᵈ, a (1+ε)-approximate enclosing ball must contain every input site and have radius at most (1+ε)r*, where r* is the optimum. Exact support can involve d+1 sites. An approximate coreset of size O(1/ε²) suffices independently of n and d.',
-          'Every closed halfspace containing the optimal center contains a support site at distance r*. Equivalently, the center lies in the convex hull of the sites at maximum distance.',
+          'For 0 < ε < 1 in ℝᵈ, a (1+ε)-approximate enclosing ball must contain every input site and have radius at most (1+ε)r*, where r* is the optimum. Exact support can involve d+1 sites. An approximate coreset of size O(1/ε²) suffices independently of n and d.',
+          'Every closed halfspace containing the optimal center contains an input site at distance r*. Equivalently, the center lies in the convex hull of the sites at maximum distance.',
         ],
         proof:
           'If all farthest sites lay strictly to one side of a through-center hyperplane, shifting the center a small distance toward them would reduce their distances simultaneously. The finitely many interior sites have slack. This would reduce the enclosing radius.',
@@ -155,7 +155,7 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'Choose x and a farthest site y. Begin with S={x,y}. Compute the exact ball of S. If expanding its radius by 1+ε encloses the full input, return that expanded ball. Otherwise add a farthest violator to S and recompute.',
-          'A failed test forces the next optimal core radius to grow by at least ε²rᵢ/16. The initial radius is at least one quarter of the input diameter and all core radii are bounded by the diameter. Thus O(1/ε²) additions suffice.',
+          'A failed test increases the optimal core radius by at least ε²rᵢ/16. If the diameter is ℓ, the farthest distance from x is at least ℓ/2 by the triangle inequality. Hence r₀ ≥ ℓ/4. All core radii are at most ℓ, so at most 64/ε² additions are needed. Coincident sites already have radius zero.',
         ],
         proof:
           'If the centers move by less than εrᵢ/2, the new farthest site still requires a substantially larger radius. Otherwise a support site on the side opposite the displacement has squared distance at least rᵢ²+‖cᵢ₊₁−cᵢ‖² from the new center. Either case supplies the growth bound. At termination rᵢ ≤ r*, so expansion certifies the requested factor.',
@@ -200,7 +200,7 @@ export const chapters: Chapter[] = [
           'Charge conflict work to adjacent pairs of old triangles on the horizon. A pair has at most four defining sites and is retired once. The argument in the lecture bounds expected total list maintenance by O(n log n).',
         ],
         proof:
-          'For a pair present at round r, its chance of being newly formed is at most 4/r. Its candidate list consists of future points seeing either face. Average this count over the uniformly next point and charge each disappearing pair to its removal round. Summing lifetime weights charges O(1/r) per newly formed pair in expectation after normalization. Expected O(1) new pairs per round gives the harmonic O(n log n) bound.',
+          'For a pair present after round r, at most four defining sites could have been inserted last. Averaging its future conflicts over the next random site bounds the expected charge for pairs born at r by (4n/r) times the expected number of pairs destroyed at r+1. A pair born at b ≥ 1 and destroyed at d contributes weight 1/(d−1) ≤ 1/b. Only O(1) pairs are born per round in expectation, and the seed pairs cost O(n). Summing 1/b from 1 to n bounds the total by O(n log n).',
       },
     ],
   },

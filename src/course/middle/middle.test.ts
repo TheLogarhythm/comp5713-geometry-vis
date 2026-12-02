@@ -1,7 +1,15 @@
 import { circleSide } from '../../topics/delaunay/edgeFlip.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { circumcircle, clipCloser, distance, emptyTriangles, insideTriangle } from './planar.ts'
+import {
+  circumcircle,
+  clipCloser,
+  clippedCell,
+  clippedNeighbors,
+  distance,
+  emptyTriangles,
+  insideTriangle,
+} from './planar.ts'
 import type { P2 } from './planar.ts'
 import { fortuneEvents, beachY, breakpoint } from './sweep.ts'
 import { insertSites } from './legalize.ts'
@@ -195,4 +203,123 @@ test('single-edge and mesh legalization agree on strict near-circle cases and a 
       expected === 'inside',
     )
   }
+})
+
+test('a near-cocircular quadrilateral has two lower facets and a bisector through a corner emits it once', () => {
+  const sites: P2[] = [
+    [0, 0],
+    [2, 0],
+    [2, 2],
+    [0, 2 - 1e-10],
+  ]
+  assert.deepEqual(emptyTriangles(sites).map(key).sort(), ['0,1,3', '1,2,3'])
+  const cocircular: P2[] = [
+    [0, 0],
+    [2, 0],
+    [2, 2],
+    [0, 2],
+  ]
+  const cell = clippedCell(cocircular, 0, [
+    [-1, -1],
+    [3, -1],
+    [3, 3],
+    [-1, 3],
+  ])
+  assert.deepEqual(clippedNeighbors(cocircular, 0, cell), [1, 3])
+  assert.deepEqual(
+    clipCloser(
+      [
+        [0, 0],
+        [2, 0],
+        [2, 2],
+        [0, 2],
+      ],
+      [0, 0],
+      [2, 2],
+    ),
+    [
+      [0, 0],
+      [2, 0],
+      [0, 2],
+    ],
+  )
+})
+
+test('uniform rescaling preserves sweep events, history location, and hull facets', () => {
+  const scale = 1e-8
+  const shrink = ([x, y]: P2): P2 => [scale * x, scale * y]
+  const sites = planeSets.challenge
+  const events = (a: P2[]) => fortuneEvents(a).map((e) => [e.action, e.site, e.arcs])
+  assert.deepEqual(events(sites.map(shrink)), events(sites))
+  const input = insertionSets.challenge
+  const scaledMesh = insertSites(input.map(shrink))
+  const mesh = insertSites(input)
+  assert.deepEqual(scaledMesh.faces.map(key).sort(), mesh.faces.map(key).sort())
+  assert.throws(() => mesh.locate([10000, 10000]), /outside/)
+  assert.throws(
+    () =>
+      insertSites([
+        [0, 0],
+        [4, 0],
+        [0, 4],
+        [2, 0],
+      ]),
+    /edge split/,
+  )
+  assert.deepEqual(scaledMesh.locate(shrink([306, 198])), mesh.locate([306, 198]))
+  assert.equal(
+    insideTriangle(
+      [2e-8, 2e-8],
+      [0, 1, 2],
+      [
+        [0, 0],
+        [1e-8, 0],
+        [0, 1e-8],
+      ],
+    ),
+    false,
+  )
+  const points = hullSets.challenge
+  assert.deepEqual(
+    hull3D(points.map(([x, y, z]) => [x * scale, y * scale, z * scale]))
+      .facets.map(key)
+      .sort(),
+    hull3D(points).facets.map(key).sort(),
+  )
+})
+
+test('minimum disks and balls retain small distances and certify cocircular inputs', () => {
+  const scale = 1e-10
+  const triangle: P2[] = [
+    [0, 0],
+    [2 * scale, 0],
+    [scale, Math.sqrt(3) * scale],
+  ]
+  const disk = minimumDisk(triangle)
+  assert.ok(disk.disk)
+  close(disk.disk.radius / scale, 2 / Math.sqrt(3))
+  assert.equal(disk.support.length, 3)
+  const square: P2[] = [
+    [0, 0],
+    [2, 0],
+    [2, 2],
+    [0, 2],
+  ]
+  const tied = minimumDisk(square)
+  assert.equal(tied.support.length, 2)
+  close(distance(square[tied.support[0]], square[tied.support[1]]) / 2, tied.disk!.radius)
+  const points: [number, number, number][] = [
+    [scale, scale, scale],
+    [-scale, -scale, scale],
+    [-scale, scale, -scale],
+    [scale, -scale, -scale],
+  ]
+  const ball = exactBall(points, [0, 1, 2, 3])
+  close(ball.radius / scale, Math.sqrt(3))
+  assert.equal(ball.support.length, 4)
+  const stop = growCoreset(points, 0.03).at(-1)!
+  assert.ok(
+    points.every((p) => distance3(p, stop.ball.center) <= 1.03 * stop.ball.radius * (1 + 1e-13)),
+  )
+  assert.throws(() => growCoreset(points, NaN), /tolerance/)
 })

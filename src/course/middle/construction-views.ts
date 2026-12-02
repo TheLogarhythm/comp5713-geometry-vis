@@ -7,14 +7,13 @@ import { minimumDisk } from './disk'
 import { growCoreset } from './ball'
 import { hull3D } from './polyhedron'
 import { ballSets, diskSets, hullSets, insertionSets } from './datasets'
-import { standaloneSource } from './source'
-import predicateSource from '../../geometry/incircle.ts?raw'
+import { planarSource, standaloneSource } from './source'
+import radiusSource from './radius.ts?raw'
 import legalizeSource from './legalize.ts?raw'
 import diskSource from './disk.ts?raw'
 import ballSource from './ball.ts?raw'
 import hullSource from './polyhedron.ts?raw'
 import spaceSource from './space.ts?raw'
-import planarSource from './planar.ts?raw'
 
 export function insertionTrace(level: Difficulty): Frame[] {
   const sites = insertionSets[level],
@@ -368,7 +367,7 @@ export const constructionExamples: CourseExample[] = [
       'if illegal: flip uv and stack the two exposed edges',
       'return when the stack is empty',
     ],
-    source: standaloneSource(predicateSource, planarSource, legalizeSource),
+    source: standaloneSource(planarSource, legalizeSource),
     run: insertionTrace,
     actionLabel: 'Next flip',
     notes: [
@@ -401,7 +400,7 @@ export const constructionExamples: CourseExample[] = [
       'while there are children: follow a child containing q',
       'return the live triangle at the leaf',
     ],
-    source: standaloneSource(predicateSource, planarSource, legalizeSource),
+    source: standaloneSource(planarSource, legalizeSource),
     run: historyTrace,
     actionLabel: 'Next level',
     notes: [
@@ -432,7 +431,7 @@ export const constructionExamples: CourseExample[] = [
       'otherwise solve disk(P − {p}, R ∪ {p})',
       'return the top-level disk',
     ],
-    source: standaloneSource(planarSource, diskSource),
+    source: standaloneSource(radiusSource, planarSource, diskSource),
     run: diskTrace,
     actionLabel: 'Next forced site',
     notes: [
@@ -442,7 +441,7 @@ export const constructionExamples: CourseExample[] = [
       },
       {
         title: 'Running time',
-        body: 'Random order gives expected O(n) work in the plane. The teaching sequence saves recursive events so a single decision can be replayed.',
+        body: 'A uniform random permutation gives expected O(n) time in the plane. The cases use fixed permutations and record recursive events. The final certificate lists at most three defining sites.',
       },
     ],
   },
@@ -463,7 +462,7 @@ export const constructionExamples: CourseExample[] = [
       'if distance(c,p) ≤ (1+ε)r: return the expanded ball',
       'otherwise add p to S and repeat',
     ],
-    source: standaloneSource(spaceSource, ballSource),
+    source: standaloneSource(radiusSource, spaceSource, ballSource),
     run: ballTrace,
     actionLabel: 'Next coreset decision',
     notes: [
@@ -504,7 +503,7 @@ export const constructionExamples: CourseExample[] = [
       },
       {
         title: 'Complexity',
-        body: 'With a random insertion order and cross-linked conflict lists, construction takes expected O(n log n) time. This reference implementation scans the small face array for neighboring facets.',
+        body: 'For sites with no four coplanar, a random insertion order, adjacency links and two-way conflict lists give expected O(n log n) time. This reference scans stored faces for both visible and neighboring facets.',
       },
     ],
   },
