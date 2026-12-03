@@ -4,6 +4,8 @@
 
 An interactive companion to [HKUST COMP5713 Computational Geometry](https://researchportal.hkust.edu.hk/en/courses/2026-27-fall-comp5713-computational-geometry/), taught by [Professor Siu-Wing Cheng](https://www.cse.ust.hk/~scheng/) in Fall 2026. The site covers 19 lectures and 30 interactive examples. Each lecture has an annotated reading guide, proof ideas and page references to the original course note. All 26 [review problems](https://thelogarhythm.github.io/comp5713-geometry-vis/#/exercises?set=review) include a hint and a worked solution. The exercise index also includes 14 companion exercises.
 
+[Contributing](CONTRIBUTING.md) · [Credits](CREDITS.md)
+
 ## Run locally
 
 Use Node.js 24. From this directory:
