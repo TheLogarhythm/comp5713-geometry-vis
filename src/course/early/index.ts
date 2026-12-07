@@ -42,8 +42,8 @@ export const examples: CourseExample[] = [
     title: 'Supporting edges',
     question: 'Which pair of sites has the entire point set on one side?',
     cases: {
-      simple: 'Four sites, including an interior site.',
-      challenge: 'Nine sites with several plausible interior edges.',
+      simple: 'Test six pairs from four sites. One site is inside the hull.',
+      challenge: 'Test 36 pairs from nine sites and reject the segments that have sites on both sides.',
     },
     run: supportingEdges,
     source: traceSource('supportingEdges', hullSource),
@@ -58,7 +58,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Certificate',
-        body: 'A single witness on each side disproves a boundary edge. The presets contain no three collinear sites.',
+        body: 'Direct the line from the first site to the second. An orientation test identifies which side each remaining site lies on. One site on each side rules out the pair.',
       },
       {
         title: 'Cost',
@@ -72,8 +72,8 @@ export const examples: CourseExample[] = [
     title: 'Divide-and-conquer hull',
     question: 'Which parts of the two smaller hulls survive a merge?',
     cases: {
-      simple: 'Eight sites and their first small merges.',
-      challenge: 'Twenty sites with internal chain vertices disappearing at successive levels.',
+      simple: 'Merge eight sites from singletons up to one hull.',
+      challenge: 'Merge twenty sites and watch some child boundary sites disappear from the parent hull.',
     },
     run: divideHull,
     source: traceSource('divideHull', mergeSource, siteSource),
@@ -90,7 +90,7 @@ export const examples: CourseExample[] = [
         body: 'A site inside a child hull stays inside the hull of the union. Only the child boundaries can supply vertices to the merged boundary.',
       },
       {
-        title: 'Review 01',
+        title: 'Merge cost',
         body: 'Each merge scans the ordered boundary sites in linear time. Summed over one recursion level this is O(n), giving O(n log n) including the initial sort.',
       },
     ],
@@ -101,8 +101,8 @@ export const examples: CourseExample[] = [
     title: 'Segment intersection sweep',
     question: 'Which neighbor test discovers the next crossing?',
     cases: {
-      simple: 'Three segments and a short event queue.',
-      challenge: 'Seven segments produce several swaps and newly exposed neighbors.',
+      simple: 'Sweep three segments and watch how endpoint events add crossing events to the queue.',
+      challenge: 'Sweep seven segments and follow the neighbor changes after successive crossings.',
     },
     run: sweepFrames,
     source: traceSource('sweepFrames', sweepSource),
@@ -117,7 +117,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Sweep direction',
-        body: 'The horizontal line descends. A plus sign marks the upper endpoint, a minus sign the lower endpoint, and × a proper crossing.',
+        body: 'The horizontal line descends. In the event list, + means an upper endpoint, − a lower endpoint, and × a crossing.',
       },
       {
         title: 'Representation',
@@ -131,8 +131,8 @@ export const examples: CourseExample[] = [
     title: 'Canonical range search',
     question: 'How can a 2D range tree avoid inspecting every site with a matching x?',
     cases: {
-      simple: 'Eight sites and a small set of y catalogs.',
-      challenge: 'Twenty sites distribute matches across several disjoint canonical subtrees.',
+      simple: 'Search eight sites. Compare a rejected x interval with one whose entire y catalog can be searched.',
+      challenge: 'Search twenty sites. Move the query rectangle to change which x subtrees supply matches.',
     },
     run: rangeTreeFrames,
     source: traceSource('rangeTreeFrames', rangeSource, siteSource),
@@ -149,7 +149,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Disjoint ownership',
-        body: 'Colored sites are the current node’s members or points already emitted. Canonical subtrees never share a leaf.',
+        body: 'Shading marks the x interval of the active node. Highlighted sites have already been reported. A fully covered subtree owns all its leaves, and the search skips its children.',
       },
       {
         title: 'Cost',
@@ -163,8 +163,8 @@ export const examples: CourseExample[] = [
     title: 'Building a k-d tree',
     question: 'How do alternating median cuts partition the same point set?',
     cases: {
-      simple: 'Eight sites with three balanced splitting levels.',
-      challenge: 'Twenty unevenly spaced sites show differently shaped cells at the same depth.',
+      simple: 'Split eight sites with vertical, horizontal, then vertical median cuts.',
+      challenge: 'Split twenty sites. Compare cells with different shapes at the same depth.',
     },
     run: kdBuild,
     source: traceSource('kdBuild', kdSource, siteSource),
@@ -179,7 +179,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Ownership',
-        body: 'The median belongs to the first subset. The split is clipped to the current rectangular cell and counts each site once.',
+        body: 'The median site goes into the left child at an x cut or the upper child at a y cut. A cut stops at the edge of its parent rectangle.',
       },
       {
         title: 'Build cost',
@@ -193,8 +193,8 @@ export const examples: CourseExample[] = [
     title: 'Point–line duality',
     question: 'How does a bisecting line become a balanced arrangement vertex?',
     cases: {
-      simple: 'Compare pairs from four primal sites.',
-      challenge: 'Search visible vertices among the dual lines of eight sites.',
+      simple: 'Follow pairs from four primal sites to the corresponding intersections on the right.',
+      challenge: 'Drag A among eight primal sites and watch which candidate lines leave equal counts above and below.',
     },
     run: dualFrames,
     source: traceSource('dualFrames', dualSource),
@@ -213,7 +213,7 @@ export const examples: CourseExample[] = [
       },
       {
         title: 'Levels',
-        body: 'This small verification counts sites directly. With the completed arrangement, the lecture computes levels along each line in linear time, or O(n²) for all lines.',
+        body: 'A primal site above the connecting line gives a dual line below its intersection. The demo counts sites directly. In the full arrangement, scanning each dual line gives all levels in O(n²) total time.',
       },
     ],
   },
@@ -223,8 +223,8 @@ export const examples: CourseExample[] = [
     title: 'The zone of an inserted line',
     question: 'Which faces need new edges when one line enters an arrangement?',
     cases: {
-      simple: 'Insert three lines into a bounded window.',
-      challenge: 'Seven crossing lines produce a denser arrangement with unaffected faces.',
+      simple: 'Insert three lines and watch the number of crossed faces grow.',
+      challenge: 'Insert seven lines and distinguish shaded faces that split from their neighbors.',
     },
     run: zoneFrames,
     source: traceSource('zoneFrames', zoneSource),
@@ -237,7 +237,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Zone',
-        body: 'The highlighted faces form the zone. The counter sums their vertex counts, including repeated incidences across faces and the window edges.',
+        body: 'The zone contains every face whose interior the new line crosses. The boundary count adds the number of sides of each shaded face, so a side shared by two shaded faces counts twice.',
       },
       {
         title: 'Implementation',
@@ -251,8 +251,8 @@ export const examples: CourseExample[] = [
     title: 'Point location in slabs',
     question: 'How do two binary searches find the region around a query point?',
     cases: {
-      simple: 'Three disjoint segments define a few vertical slabs.',
-      challenge: 'Seven segments generate more cuts and longer slab catalogs.',
+      simple: 'Search the endpoint cuts of three segments, then inspect the edge list in the selected slab.',
+      challenge: 'Search seven segments and move q across vertical cuts to compare neighboring edge lists.',
     },
     run: slabFrames,
     source: traceSource('slabFrames', slabSource, segmentSource),
@@ -282,9 +282,9 @@ export const examples: CourseExample[] = [
     title: 'Trapezoidal search history',
     question: 'How can several past search paths lead to the same current cell?',
     cases: {
-      simple: 'Insert three edges in a reproducible shuffled order.',
+      simple: 'Insert three edges and watch old leaves turn into search decisions.',
       challenge:
-        'Seven disjoint edges cross old walls, requiring splits, merges and shared leaves.',
+        'Insert seven disjoint edges. Look for multiple arrows into one cell when fragments merge across an old wall.',
     },
     run: mapFrames,
     source: traceSource('mapFrames', mapSource, segmentSource),
@@ -300,7 +300,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Shared leaves',
-        body: 'The vertical dashed lines show the active cell boundaries. A merged cell has one leaf, regardless of how many incoming history pointers reference it.',
+        body: 'Dashed vertical walls bound the map cells. Arrows from different decisions can lead to the same leaf when two fragments merge.',
       },
       {
         title: 'Trace cost',
@@ -314,8 +314,8 @@ export const examples: CourseExample[] = [
     title: 'Backward analysis of a query cell',
     question: 'Which possible last insertion could have changed the cell of q?',
     cases: {
-      simple: 'Test every possible last edge among three segments.',
-      challenge: 'Test seven segments and move q to change the set of critical edges.',
+      simple: 'Remove each of three segments in turn and compare the resulting cell around q.',
+      challenge: 'Move q among seven segments to see which removals change its cell.',
     },
     run: backwardFrames,
     source: traceSource('backwardFrames', mapSource, segmentSource),
@@ -331,7 +331,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Conditioning',
-        body: 'Each trial removes one candidate from the same full set. The dashed segment is absent in that trial.',
+        body: 'Every trial starts with the same full set. The highlighted dashed segment is the one removed. When the cell changes, a dark dashed outline shows the full-map cell for comparison.',
       },
       {
         title: 'Four defining features',
@@ -345,9 +345,9 @@ export const examples: CourseExample[] = [
     title: 'Kirkpatrick point location',
     question: 'How does a coarse triangle limit the search in the next finer level?',
     cases: {
-      simple: 'Remove three interior sites from a small triangulation.',
+      simple: 'Remove three interior sites and follow the overlap arrows back to the fine triangle containing q.',
       challenge:
-        'Fifteen interior sites create multiple independent removals and branching overlap links.',
+        'Remove fifteen interior sites across several levels. Compare how many finer candidates each highlighted triangle sends to the search.',
     },
     run: hierarchyFrames,
     source: traceSource('hierarchyFrames', hierarchySource),
@@ -363,7 +363,7 @@ export const examples: CourseExample[] = [
     notes: [
       {
         title: 'Interior overlap',
-        body: 'Touching a common edge alone creates no pointer. Each coarse triangle points to fine triangles with positive-area overlap.',
+        body: 'Each arrow leads to a finer triangle that shares positive area with the coarse triangle. Triangles that only touch at a vertex or edge have no arrow between them.',
       },
       {
         title: 'Construction and lookup',

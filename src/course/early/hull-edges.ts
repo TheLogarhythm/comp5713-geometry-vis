@@ -42,8 +42,8 @@ export function supportingEdges(difficulty: Difficulty): Frame[] {
         line: supports ? 2 : 3,
         key: supports,
         message: supports
-          ? name(i) + name(j) + ' supports the set. All other sites are on one side.'
-          : 'Sites on both sides rule out ' + name(i) + name(j) + ' as a boundary edge.',
+          ? 'All other sites lie on one side of ' + name(i) + name(j) + ', so it is a hull edge.'
+          : 'Sites lie on both sides of ' + name(i) + name(j) + ', so the segment is inside the hull.',
         marks,
         values: [
           ['Pair', name(i) + name(j)],

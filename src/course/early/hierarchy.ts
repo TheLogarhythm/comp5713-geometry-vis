@@ -63,6 +63,21 @@ export function hierarchyFrames(d: Difficulty, queryX = 310): Frame[] {
     links: number[][][] = [],
     frames: Frame[] = [],
     q: P = [queryX, 201]
+  const triangleId = (level: number, index: number) => level + '.' + index
+  function overlapLinks(level: number, indices: number[], caption: string) {
+    const down = links[level - 1]
+    const parents = indices.map((i) => ({
+      id: triangleId(level, i),
+      label: levels[level][i].join(' · '),
+      children: down[i].map((j) => triangleId(level - 1, j)),
+    }))
+    const children = [...new Set(indices.flatMap((i) => down[i]))].map((i) => ({
+      id: triangleId(level - 1, i),
+      label: levels[level - 1][i].join(' · '),
+      children: [],
+    }))
+    return { title: 'Triangle overlap links', nodes: [...parents, ...children], focus: parents.map((node) => node.id), caption }
+  }
   const vertices = (t: Tri[]) => [...new Set(t.flat())]
   function draw(tris: Tri[], active: Tri[] = [], remove: number[] = []): Mark[] {
     return [
@@ -102,7 +117,7 @@ export function hierarchyFrames(d: Difficulty, queryX = 310): Frame[] {
         removed.length +
         ' independent interior ' +
         (removed.length === 1 ? 'vertex' : 'vertices') +
-        ' of degree at most 11. The interiors of their incident triangle stars are disjoint.',
+        ' with at most 11 neighbors each. The shaded triangles around them will be removed.',
       marks: draw(
         fine,
         fine.filter((t) => removed.some((v) => t.includes(v))),
@@ -125,11 +140,14 @@ export function hierarchyFrames(d: Difficulty, queryX = 310): Frame[] {
     const down = coarse.map((t) => fine.flatMap((s, i) => (overlaps(t, s, sites) ? [i] : [])))
     links.push(down)
     levels.push(coarse)
+    const firstNew = coarse.findIndex((t) => !fine.includes(t))
     frames.push({
       line: 2,
       message:
-        'Retriangulate each hole and link every coarse triangle to the fine triangles whose interiors it overlaps.',
-      marks: draw(coarse),
+        'Fill the holes with larger triangles. Each new triangle links to the finer triangles it overlaps by positive area.',
+      structure: overlapLinks(levels.length - 1, [firstNew],
+        'The shaded coarse triangle links to these finer triangles. Labels list vertex numbers.'),
+      marks: draw(coarse, [coarse[firstNew]]),
       values: [
         ['Remaining vertices', String(vertices(coarse).length)],
         ['Max links here', String(Math.max(...down.map((a) => a.length)))],
@@ -144,8 +162,12 @@ export function hierarchyFrames(d: Difficulty, queryX = 310): Frame[] {
       line: l ? 3 : 4,
       key: true,
       message: l
-        ? 'Follow overlap links from the containing triangle to its finer candidates.'
+        ? 'Only the finer triangles linked to the shaded triangle need a containment test.'
         : 'The highlighted fine triangle contains q.',
+      structure: l
+        ? overlapLinks(l, [choice], 'The highlighted triangle contains q. Its arrows list the candidates at the next finer level.')
+        : { title: 'Triangle overlap links', nodes: [{ id: triangleId(l, choice), label: t.join(' · '), children: [] }],
+          focus: [triangleId(l, choice)], caption: 'The search ends at this triangle in the original subdivision.' },
       marks: draw(levels[l], [t]),
       values: [
         ['Level', String(l)],

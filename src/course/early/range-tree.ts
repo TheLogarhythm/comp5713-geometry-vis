@@ -2,17 +2,18 @@ import type { Difficulty, Frame, Mark } from '../types.ts'
 import { box, point } from './graphics.ts'
 import { rangeSites, type Site } from './sites.ts'
 
-type Node = { lo: number; hi: number; ys: Site[]; left?: Node; right?: Node }
-function tree(sorted: Site[]): Node {
+type Node = { id: string; lo: number; hi: number; ys: Site[]; left?: Node; right?: Node }
+function tree(sorted: Site[], id = 'root'): Node {
   const mid = Math.ceil(sorted.length / 2)
   const node: Node = {
+    id,
     lo: sorted[0].p[0],
     hi: sorted[sorted.length - 1].p[0],
     ys: [...sorted].sort((a, b) => a.p[1] - b.p[1]),
   }
   if (sorted.length > 1) {
-    node.left = tree(sorted.slice(0, mid))
-    node.right = tree(sorted.slice(mid))
+    node.left = tree(sorted.slice(0, mid), id + 'L')
+    node.right = tree(sorted.slice(mid), id + 'R')
   }
   return node
 }
@@ -35,6 +36,17 @@ export function rangeTreeFrames(d: Difficulty, queryLeft = 118): Frame[] {
     y1 = 230
   const frames: Frame[] = [],
     output: Site[] = []
+  const nodes: NonNullable<Frame['structure']>['nodes'] = []
+  function list(node: Node) {
+    nodes.push({
+      id: node.id,
+      label: node.lo === node.hi ? node.ys[0].id : node.lo + '–' + node.hi,
+      children: node.left && node.right ? [node.left.id, node.right.id] : [],
+    })
+    if (node.left) list(node.left)
+    if (node.right) list(node.right)
+  }
+  list(root)
   function frame(node: Node, line: number, message: string, key = false) {
     const marks: Mark[] = [
       box(node.lo - 4, 30, node.hi - node.lo + 8, 275, 'soft'),
@@ -45,10 +57,17 @@ export function rangeTreeFrames(d: Difficulty, queryLeft = 118): Frame[] {
     ]
     frames.push({
       marks,
+      structure: {
+        title: 'Primary x-tree',
+        nodes,
+        focus: [node.id],
+        caption: 'The highlighted node owns the shaded x interval. Its y order is listed with the frame.',
+      },
       line,
       message,
       key,
       values: [
+        ['Query bounds', `x = [${x0}, ${x1}], y = [${y0}, ${y1}]`],
         ['Node x interval', '[' + node.lo + ', ' + node.hi + ']'],
         ['Secondary order', node.ys.map((s) => s.id).join(' · ')],
         ['Reported sites', output.map((s) => s.id).join(' · ') || 'None'],
@@ -57,14 +76,14 @@ export function rangeTreeFrames(d: Difficulty, queryLeft = 118): Frame[] {
   }
   function visit(node: Node) {
     if (node.hi < x0 || node.lo > x1) {
-      frame(node, 1, 'The x interval misses this entire subtree.')
+      frame(node, 1, 'This node lies completely outside the query in x. Skip all its sites.')
       return
     }
     if (x0 <= node.lo && node.hi <= x1) {
       frame(
         node,
         2,
-        'This canonical subtree satisfies the first coordinate. Search its y-sorted catalog.',
+        'This entire x interval is inside the query. Use the node’s y-sorted catalog without visiting its children.',
         true,
       )
       const i = lowerBound(node.ys, y0),
@@ -73,11 +92,11 @@ export function rangeTreeFrames(d: Difficulty, queryLeft = 118): Frame[] {
       frame(
         node,
         3,
-        'Two binary searches isolate ' + (j - i) + ' sites in the closed y interval.',
+        `Find the first y ≥ ${y0} and the first y > ${y1}. ${i === j ? 'No entry lies between these positions, so this subtree contributes nothing.' : 'Report the entries between these positions: ' + node.ys.slice(i, j).map((s) => s.id).join(', ') + '.'}`,
         true,
       )
     } else {
-      frame(node, 4, 'A vertical query boundary cuts this node. Descend to its two children.')
+      frame(node, 4, 'Only part of this x interval is inside the query. Check both children.')
       if (node.left) visit(node.left)
       if (node.right) visit(node.right)
     }
@@ -88,6 +107,6 @@ export function rangeTreeFrames(d: Difficulty, queryLeft = 118): Frame[] {
     'Start at the x-tree root. The query rectangle stays fixed as the search visits each subtree.',
   )
   visit(root)
-  frame(root, 5, 'Disjoint canonical subsets give each reported site exactly one owner.', true)
+  frame(root, 5, 'The reported sites lie inside the rectangle. Each comes from exactly one selected catalog.', true)
   return frames
 }

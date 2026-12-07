@@ -44,7 +44,7 @@ export function slabFrames(d: Difficulty, queryX = 340): Frame[] {
     const m = (lo + hi) >> 1
     emit(
       1,
-      'Compare the query x-coordinate with the vertical cut at ' + xs[m] + '.',
+      'Compare q with the highlighted cut at x = ' + xs[m] + '. Search continues on its ' + (queryX < xs[m] ? 'left' : 'right') + ' side.',
       xs[lo],
       xs[hi],
       [line([xs[m], 35], [xs[m], 300], 'active')],
@@ -74,7 +74,7 @@ export function slabFrames(d: Difficulty, queryX = 340): Frame[] {
       y = at(s, q[0])
     emit(
       3,
-      'Test whether q is above edge ' + s.id + '.',
+      'At the query x, q is ' + (q[1] < y ? 'above' : 'on or below') + ' edge ' + s.id + '. Search continues in the ' + (q[1] < y ? 'upper' : 'lower') + ' part of the catalog.',
       xLo,
       xHi,
       [line(s.a, s.b, 'accent')],

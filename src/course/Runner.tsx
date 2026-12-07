@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Example } from '../player/Example'
 import { Plot } from './Plot'
+import { StructureDiagram } from './StructureDiagram'
 import type { CourseExample, Difficulty } from './types'
 
 const SpatialPlot = lazy(() => import('./SpatialPlot'))
@@ -52,6 +53,10 @@ export default function Runner({
             )}
           </div>
         )
+      }}
+      diagram={(i) => {
+        const structure = frames[i].structure
+        return structure && <StructureDiagram structure={structure} />
       }}
       state={(i) => (
         <dl className="frame-values">

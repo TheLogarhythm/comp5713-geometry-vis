@@ -48,7 +48,7 @@ export function zoneFrames(d: Difficulty): Frame[] {
       message:
         'The incoming line crosses ' +
         crossed.length +
-        ' cells. Their union is its zone inside the window.',
+        (crossed.length === 1 ? ' face.' : ' faces.') + ' The shaded faces form its zone.',
       marks: [...crossed.map((f) => poly(f, 'soft')), ...base],
       values: [
         ['Lines before insertion', String(inserted.length)],
@@ -63,7 +63,7 @@ export function zoneFrames(d: Difficulty): Frame[] {
     inserted.push(next)
     frames.push({
       line: 2,
-      message: 'Split each crossed face along the new line. Other face boundaries survive.',
+      message: 'The incoming line splits each shaded face in two. The total number of faces increases by ' + crossed.length + '.',
       marks: [...inserted.map((l) => line(...visibleLine(l), 'active'))],
       values: [['Faces in the window', String(faces.length)]],
     })

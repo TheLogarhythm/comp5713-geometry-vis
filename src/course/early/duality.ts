@@ -64,7 +64,6 @@ export function dualFrames(d: Difficulty, offset = 0): Frame[] {
       textAt(328, 30, 'Dual lines'),
       line([296, 42], [296, 310], 'muted', true),
       clippedLine(e.m, e.b, 2.12, 2, primal, 'accent'),
-      textAt(32, 313, 'Drag A vertically'),
       ...sites.map((p, i) => {
         const site = point(primal(p), labels[i], i === e.i || i === e.j ? 'active' : 'ink')
         if (i === 0) site.drag = { axis: 'y', unitsPerPixel: -100 / 60 }
@@ -88,7 +87,7 @@ export function dualFrames(d: Difficulty, offset = 0): Frame[] {
         ' sites above and ' +
         below +
         ' below.' +
-        (balanced ? ' This pair bisects the remaining sites.' : ''),
+        (balanced ? ' This pair bisects the remaining sites.' : ' The counts are too far apart for a bisector.'),
       values: [
         ['Slope', e.m.toFixed(2)],
         ['Primal sites above', String(above)],

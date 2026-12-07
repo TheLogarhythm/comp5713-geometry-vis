@@ -1,5 +1,5 @@
 import type { Difficulty, Frame, Mark } from '../types.ts'
-import { name, line, point, textAt, type P } from './graphics.ts'
+import { name, line, point, type P } from './graphics.ts'
 
 export type Segment = { a: P; b: P; id: string }
 type Event = { kind: 'start' | 'finish' | 'cross'; p: P; s: Segment; t?: Segment }
@@ -115,10 +115,10 @@ export function sweepFrames(d: Difficulty): Frame[] {
     ]
     const verb =
       event.kind === 'cross'
-        ? 'Report the crossing and swap the pair.'
+        ? 'Report the crossing and swap the two segments in left-to-right order.'
         : event.kind === 'start'
-          ? 'Insert the segment into the status.'
-          : 'Remove the segment and test the new neighbors.'
+          ? 'Add the segment to the left-to-right order and check its new neighbors.'
+          : 'Remove the segment and check the pair that becomes adjacent.'
     frames.push({
       line: event.kind === 'cross' ? 3 : event.kind === 'start' ? 1 : 2,
       key: event.kind === 'cross',
@@ -126,7 +126,7 @@ export function sweepFrames(d: Difficulty): Frame[] {
       message:
         caption(event) + '. ' + verb + (added.length ? ' Schedule ' + added.join(', ') + '.' : ''),
       values: [
-        ['Active order', active.map((t) => t.id).join(' · ') || 'Empty'],
+        ['Left-to-right order', active.map((t) => t.id).join(' · ') || 'Empty'],
         ['Next events', queue.slice(0, 6).map(caption).join('  ') || 'Empty'],
         ['Crossings reported', String(found.length)],
       ],
@@ -139,7 +139,6 @@ export function sweepFrames(d: Difficulty): Frame[] {
     marks: [
       ...sites.map((s) => line(s.a, s.b, 'muted')),
       ...found.map((e) => point(e.p, '', 'active')),
-      textAt(35, 325, 'Reported crossings: ' + found.length),
     ],
     values: [['Crossings reported', String(found.length)]],
   })

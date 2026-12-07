@@ -16,6 +16,7 @@ interface ExampleProps {
   pseudocode: string[]
   source: string
   canvas: (index: number) => ReactNode
+  diagram?: (index: number) => ReactNode
   controls?: ReactNode
   state?: (index: number) => ReactNode
   notes: { title: string; body: string }[]
@@ -204,6 +205,7 @@ export function Example({
   pseudocode,
   source,
   canvas,
+  diagram,
   controls,
   state,
   notes,
@@ -357,6 +359,7 @@ export function Example({
             </div>
           )}
           {controls && <div className="example-inputs">{controls}</div>}
+          {step && diagram?.(index)}
         </div>
         <aside className="example-side" aria-label="Algorithm and current state">
           <CodePanel line={step?.line ?? -1} pseudocode={pseudocode} source={source} />

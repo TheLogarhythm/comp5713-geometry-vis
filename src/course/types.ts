@@ -27,7 +27,16 @@ export interface Scene3D {
   bounds?: number
 }
 
+export interface FrameStructure {
+  title: string
+  direction?: 'right'
+  nodes: { id: string; label: string; children: string[] }[]
+  focus: string[]
+  caption: string
+}
+
 export interface Frame {
+  structure?: FrameStructure
   line: number
   message: string
   marks: Mark[]
