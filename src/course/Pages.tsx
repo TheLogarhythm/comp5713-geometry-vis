@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../app/Artwork'
-import { groups } from '../app/catalog'
+import { groups, isExamLecture } from '../app/catalog'
 import type { ExampleId } from '../app/catalog'
 import { CaseContext } from '../player/CaseBar'
 import Hull from '../topics/hull'
@@ -38,7 +38,9 @@ function RelatedExercises({ ids }: { ids: string[] }) {
 function Directory() {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState(-1)
+  const [examOnly, setExamOnly] = useState(false)
   const found = exampleDirectory.filter((e) => {
+    if (examOnly && !isExamLecture(e.lecture)) return false
     const l = lectureFor(e.lecture)
     const haystack = (
       e.title +
@@ -65,7 +67,8 @@ function Directory() {
       <p className="course-kicker">HKUST / COMP5713</p>
       <h1>Examples</h1>
       <p className="course-deck">
-        Trace a small input by hand, then test your reasoning on a challenge.
+        Trace a small input by hand, then test your reasoning on a challenge. Final exam examples
+        cover Lectures 01–08 and 10–17.
       </p>
       <div className="directory-tools">
         <label className="lecture-search">
@@ -90,6 +93,14 @@ function Directory() {
             </option>
           ))}
         </select>
+        <label className="exam-filter-check">
+          <input
+            type="checkbox"
+            checked={examOnly}
+            onChange={(e) => setExamOnly(e.target.checked)}
+          />
+          <span>Final exam only</span>
+        </label>
         <span role="status">
           {found.length} {found.length === 1 ? 'example' : 'examples'}
         </span>
@@ -99,7 +110,10 @@ function Directory() {
         return (
           rows.length > 0 && (
             <section className="index-section" key={g}>
-              <h2>{g}</h2>
+              <div>
+                <h2>{g}</h2>
+                {idx === 5 && <span className="exam-pill exam-pill-muted">Not on final</span>}
+              </div>
               <div>
                 {rows.map((e) => (
                   <a className="index-row" key={e.id} href={exampleHref(e.id)}>
@@ -123,6 +137,7 @@ function Directory() {
             onClick={() => {
               setQuery('')
               setGroup(-1)
+              setExamOnly(false)
             }}
           >
             Clear filters
@@ -135,6 +150,7 @@ function Directory() {
 
 function ChapterPage({ chapter }: { chapter: Chapter }) {
   const l = lectureFor(chapter.number)
+  const onFinal = isExamLecture(l.number)
   const index = chapters.indexOf(chapter)
   const relevant = chapter.examples
     .map((id) => exampleDirectory.find((e) => e.id === id))
@@ -147,9 +163,14 @@ function ChapterPage({ chapter }: { chapter: Chapter }) {
         <span>Lecture {two(l.number)}</span>
       </nav>
       <header className="chapter-heading">
-        <p className="course-kicker">
-          Lecture {two(l.number)} · {groups[l.group]}
-        </p>
+        <div className="chapter-kicker-row">
+          <p className="course-kicker">
+            Lecture {two(l.number)} · {groups[l.group]}
+          </p>
+          <span className={'exam-pill ' + (onFinal ? 'exam-pill-active' : 'exam-pill-muted')}>
+            {onFinal ? 'Final exam topic' : 'Not on final exam'}
+          </span>
+        </div>
         <h1>{l.title}</h1>
         <p className="course-deck">{l.idea}</p>
         <span className="chapter-source">Course note · {l.file}</span>
@@ -200,6 +221,12 @@ function ChapterPage({ chapter }: { chapter: Chapter }) {
               {s.body.map((p, j) => (
                 <p key={j}>{p}</p>
               ))}
+              {s.takeaway && (
+                <aside className="exam-takeaway" aria-label="Key exam takeaway">
+                  <strong>Key intuition</strong>
+                  <span>{s.takeaway}</span>
+                </aside>
+              )}
               {s.proof && (
                 <details className="proof">
                   <summary>Proof idea</summary>

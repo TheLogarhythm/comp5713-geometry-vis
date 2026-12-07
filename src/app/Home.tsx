@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { groups, examples, lectures } from './catalog'
+import { groups, examples, lectures, isExamLecture } from './catalog'
 import { practice } from './practice'
 import { HeroPlot, Icon, Thumbnail } from './Artwork'
 
@@ -21,15 +21,17 @@ function scrollToId(id: string) {
 
 export default function Home() {
   const [search, setSearch] = useState('')
+  const [examOnly, setExamOnly] = useState(false)
 
   const queryField = useRef<HTMLInputElement>(null)
   const needle = search.trim().toLowerCase()
-  const rows = lectures.filter((l) =>
-    [two(l.number), l.title, groups[l.group], l.file, l.idea, l.example, ...(practice[l.number] ?? [])]
+  const rows = lectures.filter((l) => {
+    if (examOnly && !isExamLecture(l.number)) return false
+    return [two(l.number), l.title, groups[l.group], l.file, l.idea, l.example, ...(practice[l.number] ?? [])]
       .join(' ')
       .toLowerCase()
-      .includes(needle),
-  )
+      .includes(needle)
+  })
   function selectGroup(g: number) {
     setSearch('')
     requestAnimationFrame(() => {
@@ -110,29 +112,56 @@ export default function Home() {
         <div className="section-head">
           <div>
             <h2 id="lectures-title">Lecture directory</h2>
-            <p>Browse the 19 lectures by topic, in course order.</p>
+            <p>
+              Final exam covers Lectures 01–08 &amp; 10–17 (16 lectures). Lectures 18–20 are excluded
+              from the final.
+            </p>
           </div>
-          <label className="lecture-search">
-            <Icon name="search" size={17} />
-            <input
-              ref={queryField}
-              type="search"
-              aria-label="Search lectures"
-              placeholder="Search lectures"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </label>
+          <div className="lecture-tools">
+            <div className="scope-toggle" role="group" aria-label="Lecture scope filter">
+              <button
+                type="button"
+                aria-pressed={!examOnly}
+                onClick={() => setExamOnly(false)}
+              >
+                All 19
+              </button>
+              <button
+                type="button"
+                aria-pressed={examOnly}
+                onClick={() => setExamOnly(true)}
+              >
+                Final exam (16)
+              </button>
+            </div>
+            <label className="lecture-search">
+              <Icon name="search" size={17} />
+              <input
+                ref={queryField}
+                type="search"
+                aria-label="Search lectures"
+                placeholder="Search lectures"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+          </div>
         </div>
         <div className="directory-grid">
           {groups.map((g, i) => {
             const matches = rows.filter((r) => r.group === i)
             if (!matches.length) return null
+            const excludedGroup = i === 5
             return (
-              <section key={g} className="directory-group" aria-labelledby={'group-' + i}>
+              <section
+                key={g}
+                className={'directory-group' + (excludedGroup ? ' directory-group-muted' : '')}
+                aria-labelledby={'group-' + i}
+              >
                 <h3 tabIndex={-1} id={'group-' + i}>
                   <GroupGlyph i={i} />
                   {g}
+                  {excludedGroup && <span className="exam-pill exam-pill-muted">Not on final</span>}
                 </h3>
                 <ul>
                   {matches.map((l) => (

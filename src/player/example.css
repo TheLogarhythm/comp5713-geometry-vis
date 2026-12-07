@@ -59,6 +59,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 .example-stage {
   background: var(--paper);
@@ -133,10 +134,15 @@
 }
 .example-message {
   min-height: 2.7em;
-  margin: 0.6rem 0 0.8rem;
+  margin: 0.75rem 0 0.85rem;
+  padding: 0.65rem 0.9rem;
+  border-left: 3px solid var(--orange);
+  border-radius: 0 8px 8px 0;
+  background: var(--orange-soft);
   color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.4;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.48;
 }
 .example-transport {
   gap: 6px;
@@ -316,8 +322,12 @@
   gap: 1.5rem;
 }
 .example-notes > div {
-  border-top: 1px solid var(--line);
-  padding-top: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 10px;
+  padding: 1rem 1.15rem 1.1rem;
+  box-shadow: var(--shadow-sm);
 }
 .example-notes h2 {
   margin: 0 0 0.38rem;

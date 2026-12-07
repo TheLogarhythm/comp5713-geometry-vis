@@ -1,3 +1,6 @@
+export const EXAM_EXCLUDED = new Set([18, 19, 20])
+export const isExamLecture = (n: number) => !EXAM_EXCLUDED.has(n)
+
 export type ExampleId = 'convex-hull' | 'kd-tree' | 'delaunay'
 export const examples: {
   id: ExampleId

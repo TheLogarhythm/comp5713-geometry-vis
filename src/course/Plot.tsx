@@ -27,12 +27,26 @@ function Shape({
   const common = {
     stroke: ink,
     strokeDasharray: dash,
-    strokeWidth: m.tone === 'active' ? 2.6 : 1.6,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    strokeWidth: m.tone === 'active' ? 2.8 : m.tone === 'accent' ? 2.1 : 1.6,
   }
   let shape
   if (m.kind === 'point')
     shape = (
-      <circle cx={x} cy={y} r={m.r ?? 4.4} fill={ink} stroke="var(--surface)" strokeWidth="1.2" />
+      <>
+        {m.tone === 'active' && (
+          <circle cx={x} cy={y} r={(m.r ?? 4.6) + 4.5} fill={ink} fillOpacity={0.2} />
+        )}
+        <circle
+          cx={x}
+          cy={y}
+          r={m.r ?? (m.tone === 'active' ? 5.2 : 4.4)}
+          fill={ink}
+          stroke="var(--surface)"
+          strokeWidth="1.6"
+        />
+      </>
     )
   if (m.kind === 'line') shape = <line x1={x} y1={y} x2={m.x2} y2={m.y2} {...common} />
   if (m.kind === 'path') shape = <polyline points={points} fill="none" {...common} />
@@ -41,13 +55,20 @@ function Shape({
       <polygon
         points={points}
         fill={ink}
-        fillOpacity={m.tone === 'active' ? 0.18 : 0.085}
+        fillOpacity={m.tone === 'active' ? 0.22 : m.tone === 'accent' ? 0.13 : 0.08}
         {...common}
       />
     )
   if (m.kind === 'circle')
     shape = (
-      <circle cx={x} cy={y} r={Math.max(0, m.r ?? 0)} fill={ink} fillOpacity=".055" {...common} />
+      <circle
+        cx={x}
+        cy={y}
+        r={Math.max(0, m.r ?? 0)}
+        fill={ink}
+        fillOpacity={m.tone === 'active' ? 0.11 : 0.06}
+        {...common}
+      />
     )
   if (m.kind === 'rect')
     shape = (
@@ -56,8 +77,9 @@ function Shape({
         y={y}
         width={Math.max(0, m.w ?? 0)}
         height={Math.max(0, m.h ?? 0)}
+        rx={1.5}
         fill={ink}
-        fillOpacity={m.tone === 'active' ? 0.17 : 0.08}
+        fillOpacity={m.tone === 'active' ? 0.2 : m.tone === 'accent' ? 0.12 : 0.07}
         {...common}
       />
     )

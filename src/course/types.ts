@@ -68,6 +68,12 @@ export interface CourseExample {
 
 export interface Chapter {
   number: number
-  sections: { title: string; pages: string; body: string[]; proof?: string | string[] }[]
+  sections: {
+    title: string
+    pages: string
+    body: string[]
+    takeaway?: string
+    proof?: string | string[]
+  }[]
   examples: string[]
 }

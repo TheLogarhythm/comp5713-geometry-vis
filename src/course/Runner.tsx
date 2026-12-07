@@ -42,16 +42,34 @@ export default function Runner({
       canvas={(i) => {
         const frame = frames[i]
         return (
-          <div className={frame.scene3d && frame.marks.length ? 'linked-plots' : undefined}>
+          <>
+            <div className={frame.scene3d && frame.marks.length ? 'linked-plots' : undefined}>
+              {frame.marks.length > 0 && (
+                <Plot marks={frame.marks} title={frame.message} value={value} onValue={adjust} />
+              )}
+              {frame.scene3d && (
+                <Suspense fallback={<p className="view-loading">Opening spatial view…</p>}>
+                  <SpatialPlot scene={frame.scene3d} sequence={scenes} onValue={adjust} />
+                </Suspense>
+              )}
+            </div>
             {frame.marks.length > 0 && (
-              <Plot marks={frame.marks} title={frame.message} value={value} onValue={adjust} />
+              <div className="plot-legend" aria-hidden="true">
+                <span>
+                  <i className="swatch-active" /> Current focus
+                </span>
+                <span>
+                  <i className="swatch-accent" /> Built structure
+                </span>
+                <span>
+                  <i className="swatch-ink" /> Input geometry
+                </span>
+                <span>
+                  <i className="swatch-guide" /> Helper / test
+                </span>
+              </div>
             )}
-            {frame.scene3d && (
-              <Suspense fallback={<p className="view-loading">Opening spatial view…</p>}>
-                <SpatialPlot scene={frame.scene3d} sequence={scenes} onValue={adjust} />
-              </Suspense>
-            )}
-          </div>
+          </>
         )
       }}
       diagram={(i) => {

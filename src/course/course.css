@@ -546,3 +546,86 @@
 .linked-plots .plot-label {
   font-size: 16px;
 }
+.chapter-kicker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-bottom: 0.65rem;
+}
+.chapter-kicker-row .course-kicker {
+  margin: 0;
+}
+.exam-filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 550;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0.42rem 0.7rem;
+  cursor: pointer;
+}
+.exam-filter-check input {
+  accent-color: var(--blue);
+  margin: 0;
+}
+.exam-takeaway {
+  margin: 0.85rem 0 0.35rem;
+  padding: 0.75rem 0.95rem;
+  border-left: 3px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  background: var(--teal-soft);
+  font-size: 0.93rem;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+.exam-takeaway strong {
+  font: 600 0.74rem/1.4 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1.15rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+  font: 400 0.74rem/1.4 var(--mono);
+  color: var(--muted);
+}
+.plot-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+.plot-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.plot-legend .swatch-active {
+  background: var(--orange);
+  box-shadow: 0 0 0 2.5px var(--orange-soft);
+}
+.plot-legend .swatch-accent {
+  background: var(--blue);
+}
+.plot-legend .swatch-ink {
+  background: var(--ink);
+}
+.plot-legend .swatch-guide {
+  width: 14px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed var(--axis);
+}
