@@ -3,7 +3,7 @@
 }
 .review-heading,
 .review-reading {
-  max-width: 48rem;
+  max-width: 50rem;
 }
 .review-heading {
   margin: 2.25rem 0 1.55rem;
@@ -15,16 +15,24 @@
 }
 .review-reading {
   font-size: 1.02rem;
-  line-height: 1.65;
+  line-height: 1.68;
   overflow-wrap: anywhere;
 }
 .review-prompt {
-  margin: 0 0 1.8rem;
+  margin: 0 0 1.65rem;
+  padding: 1.05rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
 }
 .review-prompt h2,
 .review-content h3 {
-  font: 600 0.95rem/1.45 var(--sans);
-  margin: 0 0 0.45rem;
+  font: 650 0.88rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin: 0 0 0.55rem;
 }
 .review-prompt p,
 .review-content p {
@@ -43,8 +51,9 @@
   gap: 1rem;
   cursor: pointer;
   list-style: none;
-  padding: 0.9rem 0.15rem;
+  padding: 0.95rem 0.2rem;
   font-weight: 600;
+  font-size: 1.04rem;
 }
 .review-disclosure > summary::-webkit-details-marker {
   display: none;
@@ -54,62 +63,155 @@
 }
 .review-disclosure > summary svg {
   color: var(--muted);
+  transition: transform 0.16s ease;
 }
 .review-disclosure[open] > summary svg {
   transform: rotate(180deg);
 }
 .review-content {
-  padding: 0 0.15rem 1.35rem;
+  padding: 0.15rem 0.2rem 1.6rem;
+}
+.review-tldr {
+  margin: 0 0 0.9rem;
+  padding: 0.85rem 1.1rem;
+  border-left: 3.5px solid var(--teal);
+  border-radius: 0 10px 10px 0;
+  background: var(--teal-soft);
+}
+.review-tldr strong {
+  display: block;
+  margin-bottom: 0.22rem;
+  font: 600 0.74rem/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal);
 }
 .review-idea {
-  border-left: 3px solid var(--blue);
-  background: var(--surface-soft);
-  padding: 0.7rem 1rem;
+  border-left: 3.5px solid var(--blue);
+  border-radius: 0 10px 10px 0;
+  background: var(--blue-soft);
+  padding: 0.85rem 1.1rem;
 }
 .review-content section {
-  margin-top: 1.3rem;
+  margin-top: 1.5rem;
 }
 .review-content p + p,
 .review-content li + li {
-  margin-top: 0.6rem;
+  margin-top: 0.65rem;
 }
 .review-content ol,
 .review-content ul {
   margin: 0;
   padding-left: 1.45rem;
 }
+.review-steps {
+  list-style: none;
+  padding-left: 0 !important;
+  counter-reset: review-step;
+  display: grid;
+  gap: 0.65rem;
+}
+.review-steps li {
+  counter-increment: review-step;
+  display: grid;
+  grid-template-columns: 1.85rem minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: baseline;
+  margin-top: 0 !important;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.review-steps li::before {
+  content: counter(review-step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font: 600 0.78rem/1 var(--mono);
+}
+.review-tips {
+  padding: 0.9rem 1.15rem;
+  background: var(--orange-soft);
+  border: 1px solid color-mix(in srgb, var(--orange) 28%, transparent);
+  border-left: 3.5px solid var(--orange);
+  border-radius: 0 10px 10px 0;
+}
+.review-tips h3 {
+  color: var(--orange);
+}
+.review-tips ul {
+  padding-left: 1.25rem;
+}
+.review-complexity {
+  padding: 0.85rem 1.1rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
 .review-content pre {
   margin: 0;
-  padding: 0.9rem 1rem;
+  padding: 1rem 1.15rem;
   border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--surface-soft);
+  border-radius: 10px;
+  background: var(--surface);
   overflow-x: auto;
-  font: 400 0.86rem/1.63 var(--mono);
+  font: 400 0.85rem/1.66 var(--mono);
+  box-shadow: var(--shadow-sm);
 }
 .review-content pre code {
   font: inherit;
 }
 .review-flip {
-  background: var(--surface-soft);
-  border-radius: 0.4rem;
-  padding: 0.65rem;
-  margin: 0.5rem 0 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.95rem 1rem 0.8rem;
+  margin: 0.85rem 0 1rem;
+  box-shadow: var(--shadow-sm);
 }
 .review-flip svg {
   display: block;
-  width: 100%;
-  max-width: 29rem;
-  margin: auto;
+  width: min(100%, 30rem);
+  margin: 0 auto;
 }
 .review-flip text {
   fill: var(--ink);
-  font: 13px var(--mono);
+  font: 500 12.5px var(--mono);
+}
+.review-flip figcaption {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
 }
 .review-reading .practice-links {
-  margin-block: 1.2rem;
+  margin: 1.5rem 0 0.3rem;
 }
-.review-reading .lecture-pager a[rel='next'] {
-  margin-left: auto;
-  text-align: right;
+.review-reading .practice-links a {
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.review-reading .practice-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 560px) {
+  .review-heading {
+    margin: 1.5rem 0 1.2rem;
+  }
+  .review-reading {
+    font-size: 0.97rem;
+  }
+  .review-steps li {
+    grid-template-columns: 1.55rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.55rem 0.7rem;
+  }
 }

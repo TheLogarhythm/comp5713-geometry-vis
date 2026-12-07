@@ -8,15 +8,18 @@ import { location } from './location'
 import { spatial } from './spatial'
 import { FlipFigure } from './FlipFigure'
 import { RepresentativeFigure, StripFigure, TrapezoidScanFigure } from './ProofFigures'
+import { ReviewDiagram } from './ReviewDiagrams'
 import './review.css'
 
 const solutions = { ...planar, ...location, ...spatial }
 const reviewSet = exercises.filter((e) => e.id.startsWith('Review '))
+const customFigureNumbers = new Set([9, 14, 16, 25])
 
 export default function ReviewPage({ item }: { item: Exercise }) {
   const number = Number(item.id.slice('Review '.length))
   const solution = solutions[number]
-  const { problem, idea, steps, pseudocode, proof, complexity, example, references } = solution
+  const { problem, tldr, idea, steps, pseudocode, proof, complexity, example, examTips, references } =
+    solution
 
   return (
     <main id="main" className="container review-page">
@@ -49,11 +52,18 @@ export default function ReviewPage({ item }: { item: Exercise }) {
             Worked solution <Icon name="chevron" size={18} />
           </summary>
           <div className="review-content">
+            {tldr && (
+              <div className="review-tldr">
+                <strong>Big picture</strong>
+                <p>{tldr}</p>
+              </div>
+            )}
             <p className="review-idea">{idea}</p>
+            {!customFigureNumbers.has(number) && <ReviewDiagram number={number} />}
             {steps && (
               <section>
-                <h3>Construction</h3>
-                <ol>
+                <h3>Step-by-step</h3>
+                <ol className="review-steps">
                   {steps.map((step) => (
                     <li key={step}>{step}</li>
                   ))}
@@ -62,7 +72,7 @@ export default function ReviewPage({ item }: { item: Exercise }) {
             )}
             {example && (
               <section>
-                <h3>Example</h3>
+                <h3>Concrete walkthrough</h3>
                 <p>{example}</p>
                 {number === 9 && <StripFigure />}
                 {number === 16 && <FlipFigure />}
@@ -77,9 +87,19 @@ export default function ReviewPage({ item }: { item: Exercise }) {
               ))}
             </section>
             {complexity && (
-              <section>
+              <section className="review-complexity">
                 <h3>Complexity</h3>
                 <p>{complexity}</p>
+              </section>
+            )}
+            {examTips && examTips.length > 0 && (
+              <section className="review-tips">
+                <h3>Exam takeaways &amp; common traps</h3>
+                <ul>
+                  {examTips.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
               </section>
             )}
             {pseudocode && (
