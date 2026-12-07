@@ -12,18 +12,22 @@ export const chapters: Chapter[] = [
           'For distinct planar sites P, V(p) contains every query q with d(q,p) ≤ d(q,s) for every rival s. Squaring both sides turns each comparison into a closed half-plane bounded by the perpendicular bisector of ps. Intersecting those half-planes gives the cell.',
           'A cell is convex and may be unbounded. At the interior of an edge, two sites lie on an empty circle centered at the query. At a vertex, at least three sites lie on one. If no four sites are cocircular, exactly three cells meet there.',
         ],
-        proof:
-          'The nearest-site inequalities give the empty circle directly. Conversely, the center of an empty circle through three noncollinear sites satisfies all three cells’ defining inequalities. Euler’s relation, linear face count and vertex degree at least three yield O(n) edges and vertices.',
+        proof: [
+          'Draw a circle centered at q through one of its nearest sites. The inside is empty because any site inside would be closer to q. If the circle passes through three noncollinear sites, all three tie at q, where their bisectors meet.',
+          'To count edges, join the unbounded edges at a vertex at infinity. The drawing then has n cell faces and each ordinary vertex has degree at least three. Counting two ends per edge and applying Euler’s formula gives O(n) edges and vertices. For collinear sites the diagram consists of at most n−1 parallel bisectors.',
+        ],
       },
       {
         title: 'The beach line invariant',
         pages: '1–2',
         body: [
           'Sweep a horizontal line downward. For a site already passed, the locus equidistant from the site and the sweep line is a parabola. The lower envelope in Cartesian coordinates forms the beach line. Above it, future sites cannot change the nearest site.',
-          'At a breakpoint, two foci and the directrix are equally distant. The breakpoint therefore moves along the bisector of the two sites. A site can own several disjoint arcs on the beach.',
+          'At a breakpoint, the distances to the two sites and to the sweep line are equal. The breakpoint therefore moves along the bisector of the two sites. A site can own several disjoint arcs on the beach.',
         ],
-        proof:
-          'Let D be the distance from a beach point to the directrix. The parabola supporting the envelope has a focus at distance D. Every other processed focus is at least D away there. A cell that still reaches the beach must therefore contribute an arc or touch a breakpoint. A processed site with no contact has an already finished cell.',
+        proof: [
+          'Take a point q on one beach arc. The circle centered at q through the arc’s site just touches the sweep line. No processed site is inside it, because the arc is on the lower envelope. Future sites are below the sweep line, so they cannot get inside either.',
+          'Move straight up from q and that arc’s site becomes closer than the sweep line, hence closer than any future site. This explains why the region above the beach is settled. A processed cell that still extends below the beach must meet it on the way from its own site.',
+        ],
       },
       {
         title: 'Site events, circle events and edge construction',
@@ -53,10 +57,10 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'Lift p=(u,v) to (u,v,u²+v²). Its tangent plane is z=2ux+2vy−u²−v². At a query x, the height gap from its lift to that tangent equals the squared planar distance to p. The highest tangent at a query identifies a nearest site. Projecting the upper envelope of tangent planes produces the Voronoi diagram.',
-          'A plane through three lifted sites cuts the paraboloid in a curve that projects to their circumcircle. If no four sites are cocircular, the lower facets of the convex hull of all lifts project to Delaunay triangles. An empty circle through four or more sites instead gives a polygonal lower face.',
+          'A plane through three lifted sites cuts the paraboloid in a curve that projects to their circumcircle. If no four sites are cocircular, the lower facets of the convex hull of the lifts project to Delaunay triangles for noncollinear input. An empty circle through four or more sites instead gives a polygonal lower face.',
         ],
         proof:
-          'For a circumcircle of center c and radius r, the vertical gap between the paraboloid and the three-point plane at x equals ‖x−c‖²−r². An empty open circumdisk puts every other lift on or above the plane, exactly the lower supporting-plane condition.',
+          'Write the circumcircle as ‖x−c‖²=r². Expanding the square gives the plane z=2c·x+r²−‖c‖² through its three lifted sites. Now lift any other site x and subtract this plane’s height from ‖x‖². The result is ‖x−c‖²−r², which is negative inside the circle, zero on it and positive outside. Thus an empty open circumdisk is exactly what lets that plane support the lifted hull from below.',
       },
       {
         title: 'Local improvement and termination',
@@ -65,8 +69,11 @@ export const chapters: Chapter[] = [
           'Two adjacent triangles can exchange their diagonal when their union is a convex quadrilateral. If the opposite vertex lies strictly inside its neighbor’s circumcircle, exchange the shared diagonal for the other one. In the lifted surface this replaces a nonconvex fold by a lower surface patch. No immediate reverse flip improves it.',
           'A triangulation is Delaunay exactly when every edge is locally legal. Successive strict flips terminate after O(n²) flips. Delaunay triangulations also maximize the smallest triangle angle; a cocircular tie can leave several maximizers.',
         ],
-        proof:
-          'A nonconvex lifted triangulation has a nonconvex adjacent dihedral fold. Flipping lowers the piecewise-linear surface and puts the removed edge strictly above the new patch. Since later flips only lower the surface, that edge cannot return. There are O(n²) possible edges. The inscribed-angle comparison for the four vertices shows a strict improving flip increases the local minimum angle, so the global minimum cannot decrease.',
+        proof: [
+          'Look at the crossing of the two diagonals of an illegal quadrilateral. The flip lowers the lifted surface there and nowhere raises it. Later flips only lower it further, so the old diagonal can never return at its original height. There are only O(n²) possible diagonals.',
+          'When no fold bends inward, a straight walk across the lifted patches has nondecreasing slope. The surface is then convex and equals the lower hull.',
+          'For the angle claim, each of four new angles sees a boundary side from inside the old circumcircle, making it larger than the old angle facing that same side. Each of the other two new angles combines two old angles. The smallest angle in the quadrilateral increases, so the smallest angle in the full triangulation cannot decrease.',
+        ],
       },
     ],
   },
@@ -105,8 +112,12 @@ export const chapters: Chapter[] = [
           'Condition on the r inserted real sites. Each is equally likely to be last. Including the three outer vertices gives 3r+3 edges. The outer vertices contribute at least nine to the degree sum for r ≥ 1, so the mean real-site degree k is below six. A split followed by k−3 flips creates 2k−3 triangles in this round. Expected structural change is constant per insertion and the history has expected O(n) size.',
           'To bound searches, charge inspected history triangles to circumdisk conflicts with future sites. A newly born triangle has three defining sites, one of which was inserted last. Summing the expected conflict charge over all rounds yields O(n log n) total time.',
         ],
-        proof:
-          'Fix the r-site sample. A current triangle is new only if the last insertion supplied one of its three vertices, with probability at most 3/r. Let k count current faces whose circumdisks contain the uniformly chosen next site. The expected conflict charge of newly born faces is at most 3(n−r)E[k]/r. The insertion removes exactly these old conflicts. A split and each flip replace a constant number of faces, so E[k]=O(1) by the degree bound. Summing the charges gives O(n log n).',
+        proof: [
+          'Count a conflict whenever a future site lies in a current triangle’s circumdisk. A site inside the triangle certainly conflicts.',
+          'Even a temporary triangle on a search path can be counted this way. When it flips away, the old triangle across its edge has a circumdisk containing the inserted vertex and both edge endpoints, hence the whole temporary triangle. That old triangle is retired just once.',
+          'First fix the unordered r-site prefix. Each current triangle was born in round r only if one of its three vertices arrived last, with chance at most 3/r. So the expected number of future conflicts charged to newborn triangles is at most 3/r times the total number of future conflicts with all current triangles.',
+          'Now average over which sites form the prefix as well. If K counts the old triangles whose circumdisks contain the next site, the expected total of future conflicts is (n−r)E[K]. These K triangles are exactly the old triangles removed by the insertion. Looking backwards from r+1 sites, the last site has constant expected degree, so the split and flips remove O(1) old triangles in expectation. The charge at round r is O((n−r)/r), which sums to O(n log n).',
+        ],
       },
     ],
   },
@@ -121,18 +132,23 @@ export const chapters: Chapter[] = [
           'A minimum enclosing disk is determined by at most three boundary sites. Two sites define a diameter disk. Three noncollinear support sites define a circumdisk. An obtuse triangle’s minimum disk is determined by the endpoints of its longest side.',
           'Write D(P,R) for the smallest disk containing P ∪ R while placing the sites in R on its boundary. If a removed site p violates D(P−{p},R), then p must become a boundary constraint in D(P,R).',
         ],
-        proof:
-          'Suppose the optimal full disk kept p strictly inside. Move its center a short distance toward the optimum without p. For a fixed boundary anchor s in R, the other boundary sites impose affine bisector equalities, and containment of q is the linear inequality ‖c−q‖² ≤ ‖c−s‖². The move preserves these constraints and p’s slack, while strictly reducing the squared radius. If R is empty, use the maximum squared distance to the remaining sites, also a strictly convex function of c. Both cases contradict optimality.',
+        proof: [
+          'The one-site case is immediate. Otherwise suppose p were strictly inside the full optimum even though the optimum without p misses it. Move the full disk’s center a little toward the center of the optimum without p.',
+          'If a boundary site s is required, set the radius to the distance to s. For any other site q, the difference ‖c−q‖²−‖c−s‖² changes linearly as the center c moves. It stays at most zero for common input sites and exactly zero for required boundary sites. The squared radius decreases along a small move toward the other optimum.',
+          'With no required site, a disk whose center and radius move the same fraction toward the smaller disk still covers all common sites by the triangle inequality. In either case p stays inside for a small enough move. This would give a smaller feasible full disk, so p must lie on its boundary.',
+        ],
       },
       {
         title: 'Randomized boundary recursion',
         pages: '1',
         body: [
-          'Process a random permutation recursively. First solve without p. Keep that disk when it already contains p. Otherwise solve again with p added to R. Stop when no sites remain or three boundary sites determine the unique circumdisk. With no remaining sites, zero, one and two constraints require separate base cases.',
+          'Process a random permutation recursively. First solve without p. Keep that disk when it already contains p. Otherwise solve again with p added to R. Stop when no sites remain or three boundary sites determine the unique circumdisk. With no remaining sites, return the empty disk for zero boundary sites, a radius-zero disk for one, or the disk with the two required sites as its diameter for two.',
           'If j=3−|R|, a uniformly last site triggers the second recursion with probability at most j/n when no three sites are collinear and no four are cocircular. The expected number of containment checks at the top level is at most 10n.',
         ],
-        proof:
-          'With T₀(n)=0, condition on the last site to obtain Tⱼ(n) ≤ Tⱼ(n−1)+1+(j/n)Tⱼ₋₁(n−1). Induction gives T₁(n)≤n, T₂(n)≤3n and T₃(n)≤10n. A fixed permutation makes an example reproducible; the expected bound averages over random permutations.',
+        proof: [
+          'Let n count the remaining sites and j the number of boundary places still free. First we solve a problem of size n−1 and do one containment test. A second call is needed only if the last site belongs to the final boundary. At most j of the n sites can do that, and each is equally likely to be last. Thus Tⱼ(n) ≤ Tⱼ(n−1)+1+(j/n)Tⱼ₋₁(n−1).',
+          'With no free places there are no tests. With one free place each step adds at most one test. With two it adds at most 1+2(n−1)/n ≤ 3. With three it adds at most 1+9(n−1)/n ≤ 10. Summing over n steps gives the top-level bound of 10n expected tests.',
+        ],
       },
     ],
   },
@@ -148,7 +164,7 @@ export const chapters: Chapter[] = [
           'Every closed halfspace containing the optimal center contains an input site at distance r*. Equivalently, the center lies in the convex hull of the sites at maximum distance.',
         ],
         proof:
-          'If all farthest sites lay strictly to one side of a through-center hyperplane, shifting the center a small distance toward them would reduce their distances simultaneously. The finitely many interior sites have slack. This would reduce the enclosing radius.',
+          'Pass a hyperplane through the optimal center. Suppose that every site on the boundary sphere lies strictly on the same side of that plane. Move the center a short distance perpendicular to the plane toward those sites. Each boundary site gets closer, and all the other sites started strictly inside. With finitely many sites we can make the move small enough to keep every distance below the old radius. That would give a smaller enclosing ball. Thus either closed half-space must contain a boundary site.',
       },
       {
         title: 'The constructive coreset',
@@ -157,8 +173,10 @@ export const chapters: Chapter[] = [
           'Choose x and a farthest site y. Begin with S={x,y}. Compute the exact ball of S. If expanding its radius by 1+ε encloses the full input, return that expanded ball. Otherwise add a farthest violator to S and recompute.',
           'A failed test increases the optimal core radius by at least ε²rᵢ/16. If the diameter is ℓ, the farthest distance from x is at least ℓ/2 by the triangle inequality. Hence r₀ ≥ ℓ/4. All core radii are at most ℓ, so at most 64/ε² additions are needed. Coincident sites already have radius zero.',
         ],
-        proof:
-          'If the centers move by less than εrᵢ/2, the new farthest site still requires a substantially larger radius. Otherwise a support site on the side opposite the displacement has squared distance at least rᵢ²+‖cᵢ₊₁−cᵢ‖² from the new center. Either case supplies the growth bound. At termination rᵢ ≤ r*, so expansion certifies the requested factor.',
+        proof: [
+          'Let r be the current core radius. The new site is farther than (1+ε)r from the old center. If the center moves by at most εr/2, that site is still farther than (1+ε/2)r. For a larger move, pick an old boundary site on the side away from the new center. The angle there, measured at the old center, is at least 90°, so its new squared distance is at least r²+(εr/2)².',
+          'In both cases the new radius is at least (1+ε²/16)r for 0<ε<1. Since r starts at least one quarter of the diameter, each failure adds at least ε² times the diameter divided by 64. When the test succeeds, the expanded ball covers every site and its unexpanded radius is at most the full optimum.',
+        ],
       },
       {
         title: 'Computing the core ball',
@@ -179,10 +197,10 @@ export const chapters: Chapter[] = [
         pages: '1',
         body: [
           'The convex hull is the least convex set containing the input. With no four sites coplanar in three dimensions, its two-dimensional facets are triangles. Orient each face outward; a positive signed volume identifies a point on its visible side.',
-          'Start with a tetrahedron and randomly permute the remaining sites. An interior site sees no face. For an exterior site, remove all visible faces. A horizon or silhouette edge is incident to one visible and one surviving face. Connecting the new site to every such edge closes the hull.',
+          'Randomly order all sites and use the first four to form the initial tetrahedron. An interior site sees no face. For an exterior site, remove all visible faces. A horizon or silhouette edge is incident to one visible and one surviving face. Connecting the new site to every such edge closes the hull.',
         ],
         proof:
-          'An old supporting face survives precisely when the new point is on its inner side. Around the boundary of the visible patch, the new supporting triangles join the inserted point to horizon edges. Together those triangles and all surviving faces bound the new convex hull.',
+          'Imagine viewing the old hull from the new point p. Every face you see has p outside its supporting plane and must disappear. A hidden face still has all the points, including p, on its inner side, so it survives. Along the outline of the visible patch, each edge borders one face of each kind. Look along such an edge. The two old face planes appear as lines bounding a wedge that contains the hull. The line from the edge to p leaves the whole wedge on its inner side, so the plane through p and the edge supports a new triangle. Joining these triangles around the outline closes the gap. Any new facet must contain p and an old edge along that outline, so this accounts for all of them.',
       },
       {
         title: 'Bidirectional conflict lists',
@@ -199,8 +217,11 @@ export const chapters: Chapter[] = [
           'In reverse random order, the expected number of new facets incident to the last inserted point is O(1) by planar average degree. The sum of expected structural changes is O(n). A single forward insertion can still remove many facets.',
           'Charge conflict work to adjacent pairs of old triangles on the horizon. A pair has at most four defining sites and is retired once. The argument in the lecture bounds expected total list maintenance by O(n log n).',
         ],
-        proof:
-          'For a pair present after round r, at most four defining sites could have been inserted last. Averaging its future conflicts over the next random site bounds the expected charge for pairs born at r by (4n/r) times the expected number of pairs destroyed at r+1. A pair born at b ≥ 1 and destroyed at d contributes weight 1/(d−1) ≤ 1/b. Only O(1) pairs are born per round in expectation, and the seed pairs cost O(n). Summing 1/b from 1 to n bounds the total by O(n log n).',
+        proof: [
+          'Give each adjacent triangle pair a weight equal to the number of future sites that see either triangle. A scan when the pair disappears costs at most a constant times its weight at birth, because sites only leave its lists.',
+          'Fix the set of r inserted sites. A pair present now was just born only if one of its four vertices came last, with chance at most 4/r. A pair of weight w disappears next with chance w/(n−r), since any of those w sites removes a face. Summing over pairs bounds expected birth weight at r by 4(n−r)/r times the expected number of deaths next round.',
+          'Charge each such death at step d at most 4n/(d−1). Its pair was born at some step b≤d−1, so the charge is at most 4n/b. Only O(1) pairs are born per step on average, since a new triangle has three edges and the last site has constant expected degree. Summing n/b over birth steps gives O(n log n), including O(n) to initialize the seed.',
+        ],
       },
     ],
   },

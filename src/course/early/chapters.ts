@@ -21,7 +21,7 @@ export const chapters: Chapter[] = [
           'For a nondegenerate hull with no three sites collinear, p and q are consecutive clockwise hull vertices exactly when every other site lies to the right of pq. Testing all ordered pairs takes O(n³) time.',
         ],
         proof:
-          'If all sites lie on the right, the line through pq supports the hull. The noncollinearity assumption leaves only p and q on that line. Conversely, convexity places every hull site on the interior side of each boundary edge.',
+          'Draw the line from p to q. If every other site is on its right, the whole hull lies on that side as well. The hull meets the line along pq, and no third site lies on the line, so p and q are the two ends of a hull edge. In the other direction, walk clockwise along a hull edge. The inside of the polygon is on your right, so every other site is on your right.',
       },
       {
         title: 'Maintaining two monotone chains',
@@ -29,8 +29,10 @@ export const chapters: Chapter[] = [
         body: [
           'Split the boundary at its leftmost and rightmost sites. Sort sites lexicographically by x then y and scan. On the upper chain, remove trailing vertices until the segment to the incoming site is a supporting tangent. Add the site and continue. Construct the lower chain analogously and join them.',
         ],
-        proof:
-          'Each site enters a stack once and can leave it only once. Charge each unsuccessful turn test to the removed vertex, and the last test to the insertion. Both scans take O(n) time after the O(n log n) sort. Choose strict or non-strict tests according to the required collinear-boundary policy.',
+        proof: [
+          'Read the upper chain from left to right. If its last three points make a left turn, the middle point lies below the segment from the first to the third. It cannot be an upper corner, so remove it and test the new last three. Once the chain turns clockwise again, the new segment finishes the upper hull of the points seen so far.',
+          'Each point goes onto the stack once and can be removed only once. The lower scan has the same cost, so sorting dominates at O(n log n). If only extreme vertices are wanted, remove a middle point on a straight run too.',
+        ],
       },
     ],
   },
@@ -46,7 +48,7 @@ export const chapters: Chapter[] = [
           'As a horizontal line descends, segments enter at upper endpoints and leave at lower endpoints. Their order changes only at a crossing. Just before two segments cross, they must be adjacent on the line.',
         ],
         proof:
-          'If a third segment separated the crossing pair arbitrarily close to their intersection, continuity would force all three to pass through the same point. Between event heights the active membership and order are fixed.',
+          'Watch the gap between two segments just before they cross. It shrinks to zero. Any segment that stayed between them all the way to the crossing would have to pass through that same point, contrary to the no-three-segments assumption. So the pair are neighbors immediately before the crossing. Away from endpoints and crossings, no segment enters, leaves, or passes another.',
       },
       {
         title: 'The event queue and sweep status',
@@ -63,7 +65,7 @@ export const chapters: Chapter[] = [
           'For I crossings there are 2n endpoint events and I reports. Constantly many tree and queue operations per event give O((n + I) log n) time. Storing pending events gives O(n + I) space.',
         ],
         proof:
-          'A linear-space queue is possible by canceling a queued crossing when its segments stop being neighbors. With output streamed, only O(n) working space is needed. There are at most n−1 adjacent pairs at any instant. If the pair becomes adjacent again, its still-future crossing can be reinserted.',
+          'Suppose A and B are neighbors and their crossing is queued. If a third segment moves between them, cancel that entry. Before A and B can cross they must become neighbors again, and the algorithm tests them as soon as that happens. Keeping one entry per adjacent pair is therefore enough. There are at most n−1 such pairs, plus 2n endpoints. Reporting each crossing as it occurs keeps the working space O(n).',
       },
     ],
   },
@@ -86,7 +88,7 @@ export const chapters: Chapter[] = [
           'Include the two eligible endpoint leaves, counting a shared leaf once. From their lowest common ancestor, follow the two boundary paths and collect the sibling subtrees strictly between them. Together these pieces cover every eligible leaf exactly once. An empty range has no pieces.',
         ],
         proof:
-          'There are at most two boundary paths of logarithmic length. Every accepted subtree is reported by visiting its leaves and internal nodes. A full binary tree has fewer than twice as many nodes as leaves. This gives O(log n + k) query time, O(n) space and O(n log n) construction.',
+          'The eligible leaves form one consecutive run in sorted order. On the paths to its first and last leaves, take each whole sibling subtree that lies inside the run. This takes at most two root-to-leaf searches, or O(log n) work. The chosen pieces are disjoint, so their leaves account for the k answers exactly once. A subtree with m leaves has at most 2m−1 nodes, which makes reporting all the pieces O(k). Sorting and building the tree costs O(n log n) time and O(n) space.',
       },
       {
         title: 'Two dimensions: search inside each catalog',
@@ -95,8 +97,10 @@ export const chapters: Chapter[] = [
           'Build the main tree on x. At each node store its subtree points in a secondary structure ordered by y. Select canonical subtrees for the x interval, then query each y catalog. Sorted arrays with two binary searches work for a static catalog.',
           'The construction in the lecture costs O(n log² n) time and O(n log n) space. Each tree level stores O(n) associated entries. Separate y searches in O(log n) canonical subtrees cost O(log² n + k).',
         ],
-        proof:
-          'A point is reported only by the unique canonical x-subtree that owns it. Summing the output terms across all y searches therefore contributes k.',
+        proof: [
+          'First cut the x interval into disjoint subtrees. A point whose x lies in the interval belongs to exactly one of them. In each selected subtree, two binary searches find the first and last y values in the query range.',
+          'There are O(log n) subtrees and each search costs O(log n). Reading the matching entries costs k in total because the subtrees share no points. The query time is O(log² n + k).',
+        ],
       },
       {
         title: 'A tree on the remaining coordinates',
@@ -119,7 +123,7 @@ export const chapters: Chapter[] = [
           'Presort the references by x and by y. Split one order at its median, then stably partition the other order using the same memberships. Both children inherit sorted arrays.',
         ],
         proof:
-          'For a balanced split, the recurrence is T(n) = 2T(n/2) + O(n). Preprocessing takes O(n log n) time. The full binary tree has n leaves and n−1 interior nodes, so its final storage is O(n).',
+          'At the root, scan the two sorted lists once to send each point to the correct child. The children already have both lists in order, so they never have to sort them again. Across one level, every input point appears in exactly one cell, giving O(n) work there. Median splits halve the cell sizes, so there are O(log n) levels. Including the initial sort gives O(n log n) time. The stored tree has one leaf per point and n−1 split nodes.',
       },
       {
         title: 'Classifying a query against a cell',
@@ -127,8 +131,10 @@ export const chapters: Chapter[] = [
         body: [
           'Compare a query rectangle R with the region of each visited node. Disjoint regions can be discarded. If a region lies in R, report all its leaves. A partially covered region needs child tests and a partially covered leaf needs a point test.',
         ],
-        proof:
-          'Charge fully contained subtrees to their output. For a vertical boundary line, a vertical split intersects at most one child interior, while a horizontal split can intersect both. Across two levels Q(n) ≤ 2Q(n/4) + O(1), yielding O(√n) boundary work. Four boundary lines and k reports give O(√n + k).',
+        proof: [
+          'Trace one vertical side of the query through the cells. At a vertical split it follows one child, using a consistent rule for ties. At a horizontal split it may enter both children. Thus after every two levels it follows at most twice as many cells, each with about one quarter as many points. Over log₂ n levels this visits O(√n) cells.',
+          'Horizontal sides obey the same count with the axes exchanged. Only cells touched by one of the four sides need further boundary tests. Walking the fully contained subtrees costs O(k) for the points they report.',
+        ],
       },
       {
         title: 'Equal coordinates and composite keys',
@@ -152,7 +158,7 @@ export const chapters: Chapter[] = [
           'Assume no three sites are collinear. A line through two sites becomes the vertex where their dual lines meet. A bisecting line leaves floor((n−2)/2) sites on one side and ceil((n−2)/2) on the other. Search for that balance at a dual vertex.',
         ],
         proof:
-          'The sign of b − ma − c is also the sign of (−c) − (am − b). Thus a primal site above a line corresponds to a dual point above the dual line of that site. Incidence follows by setting the residual to zero.',
+          'Compare the heights at the two corresponding x-coordinates. In the original picture the site (a,b) is b−(ma+c) above the line. In the dual picture the point (m,−c) is (−c)−(am−b) above the site’s dual line. These are the same signed distance in the vertical direction. Zero means the original site lies on the line, and a positive or negative value tells you on which side it lies in either picture. Thus the number of sites above a candidate line equals the number of dual lines below its dual point.',
       },
       {
         title: 'Vertices, faces and levels',
@@ -176,8 +182,10 @@ export const chapters: Chapter[] = [
         body: [
           'For the proof, turn the inserted line horizontal and consider the upper and lower parts separately. For the upper zone, walk clockwise from left to right. Record the lower-side tag on a line of positive slope and the upper-side tag on a line of negative slope. This records at least half of the upper boundary edges. The resulting sequence has at most 2m distinct tags, no consecutive equal tags and no alternating subsequence a,b,a,b.',
         ],
-        proof:
-          'Let the first tag appear r times. The r blocks following these occurrences have disjoint alphabets, since a repeated tag in two blocks would alternate with the first tag. At least r−1 blocks are nonempty. By induction on the number k of distinct tags, their total length is at most 2(k−1)−(r−1). Restoring the r occurrences gives at most 2k−1. Apply the same bound below the line.',
+        proof: [
+          'Call the first tag a. Cut the sequence just after every a. For example, a b c a d a leaves the blocks b c, d and an empty last block. No other tag b can occur in two blocks, since that would give a … b … a … b.',
+          'If there are r copies of a, at least r−1 blocks contain a tag because adjacent a’s are forbidden. Induct on the number k of tags, starting with a single tag. A nonempty block with j tags has length at most 2j−1. Across the blocks there are k−1 tags, so their total length is at most 2(k−1)−(r−1). Adding back the r copies of a gives 2k−1. Both halves of the zone therefore have O(m) edges.',
+        ],
       },
     ],
   },
@@ -200,7 +208,7 @@ export const chapters: Chapter[] = [
           'Shoot rays up and down from each vertex until the first edge or the bounding box. These extensions divide the domain into trapezoids, including triangular degeneracies. The usual presentation assumes distinct vertex x-coordinates.',
         ],
         proof:
-          'Each original vertex contributes at most two new wall endpoints. The resulting planar graph has O(n) vertices and edges. Euler’s relation then bounds the number of faces by O(n).',
+          'Follow one vertical extension. It stops at its first edge or at the box, so it can split at most one old edge and adds only a constant number of vertices and edges. With at most two extensions from each input vertex, the entire drawing still has O(n) vertices and edges. Each trapezoid is a face of that drawing, so Euler’s formula bounds the number of trapezoids by O(n) as well.',
       },
       {
         title: 'A decision DAG over a changing map',
@@ -237,8 +245,10 @@ export const chapters: Chapter[] = [
         body: [
           'Condition on the unordered set of the first i inserted segments. Its last arrival is uniform among those i choices. Consider deleting that edge from the current map. The cell of q can change only when the deleted segment defines its ceiling, floor, left wall or right wall.',
         ],
-        proof:
-          'A wall can disappear only if its defining endpoint disappears with the deleted edge. If another edge shares that endpoint, its extension survives. At most four candidates can matter, so the probability of changing this cell is at most 4/i. Each insertion contributes at most three new decisions to a fixed path. By linearity of expectation, the expected number of decisions is at most 12 times the harmonic sum Hₙ, hence O(log n). This is a bound on a fixed query’s expected path.',
+        proof: [
+          'Freeze the set of i segments and imagine undoing the last insertion. To change the trapezoid containing q, we must remove its top, its bottom, or the segment supplying the endpoint of one of its two walls. That gives at most four possible last segments. A shared endpoint that survives deletion keeps its wall.',
+          'In a random order each segment is equally likely to be last, so the chance of changing q’s cell is at most 4/i. A change adds at most three comparisons to q’s path. Summing 12/i over the n insertions gives O(log n) expected comparisons for this fixed query.',
+        ],
       },
       {
         title: 'Counting structure size and construction cost',
@@ -268,7 +278,7 @@ export const chapters: Chapter[] = [
           'Keep the three outer vertices. The average degree of the interior vertices is below six, so at least half have degree at most 11. Greedily choose a low-degree vertex and exclude its neighbors from this round.',
         ],
         proof:
-          'Each choice blocks at most twelve candidates including itself. At least n/24 interior vertices can therefore be chosen. Their stars have disjoint interiors, allowing their local holes to be retriangulated independently.',
+          'Let n count the interior vertices. Fewer than half can have degree at least 12, since that alone would give a degree sum of at least 6n. Start with the remaining vertices as candidates. Picking one removes it and at most 11 neighbors from the list. To exhaust at least n/2 candidates takes at least n/24 picks. Two picked vertices never share an edge, so no triangle touches two of them. The holes left by deleting the picked vertices have disjoint interiors.',
       },
       {
         title: 'Sparsification and overlap links',
@@ -277,8 +287,10 @@ export const chapters: Chapter[] = [
           'Removing the chosen vertices creates holes with at most 11 sides. Retriangulate each bounded-size hole. Link every new coarse triangle to the fine triangles whose interiors overlap it. An unchanged triangle needs one link. A replacement meets at most 11 old triangles.',
           'Repeat until the final triangulation has constant size. At most 23/24 of the interior vertices survive one round. Construction over all rounds costs O(n) time after triangulation, and all levels together use O(n) space.',
         ],
-        proof:
-          'The sizes form a geometrically decreasing sum. To locate q, choose its containing coarse triangle and test the constant number of candidates one level finer. After O(log n) levels the fine triangle gives the region in worst-case O(log n) time.',
+        proof: [
+          'Each round leaves at most 23/24 of the interior vertices. After O(log n) rounds the top level has constant size, and summing n + (23/24)n + (23/24)²n + … gives O(n) vertices across all levels.',
+          'For a query, first find a top triangle containing q. Its links point to at most 11 finer triangles, and at least one contains q. Repeat until the stored region label answers the query. Constant work per level gives O(log n) worst-case time.',
+        ],
       },
     ],
   },

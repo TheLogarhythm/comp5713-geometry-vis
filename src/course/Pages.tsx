@@ -203,7 +203,9 @@ function ChapterPage({ chapter }: { chapter: Chapter }) {
               {s.proof && (
                 <details className="proof">
                   <summary>Proof idea</summary>
-                  <p>{s.proof}</p>
+                  {(Array.isArray(s.proof) ? s.proof : [s.proof]).map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
                 </details>
               )}
             </section>
