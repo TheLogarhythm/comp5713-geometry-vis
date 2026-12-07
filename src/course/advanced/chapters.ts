@@ -9,40 +9,47 @@ export const chapters: Chapter[] = [
         title: 'From exact to approximate neighbors',
         pages: '1',
         body: [
-          'For a query q, let d* be the distance to its closest stored site. A (1 + ε)-approximate neighbor is any stored site within (1 + ε)d*. An exhaustive search costs O(n) per query.',
-          'In the plane, construct a Voronoi diagram and a point-location structure in O(n log n) time and O(n) space. Locating q in O(log n) time identifies an exact nearest site. In dimension d, the diagram can have Θ(n^⌈d/2⌉) complexity, which motivates a different index.',
+          'Given a query q with true nearest distance d*, a (1 + ε)-approximate nearest neighbor (ANN) is any site within distance (1 + ε)d*. In 2D, a Voronoi diagram + point location finds the EXACT nearest neighbor in O(log n) time and O(n) space.',
+          'Why do we need approximation in higher dimensions d? Because a d-dimensional Voronoi diagram can explode to Θ(n^⌈d/2⌉) space! Allowing a small ε distance slack lets a simple quadtree-based index keep O(n) space.',
         ],
+        takeaway:
+          'Exact nearest neighbor in ℝᵈ suffers from Θ(n^⌈d/2⌉) Voronoi size; (1 + ε)-ANN keeps linear O(n) space using compressed quadtrees.',
       },
       {
         title: 'Compress a spatial subdivision',
         pages: '1',
         body: [
-          'Start with an axis-aligned square containing the sites and the query region. Split an occupied square into four equal children while it contains multiple distinct sites. Use a consistent convention on split boundaries.',
-          'Discard empty children and bypass each chain of internal nodes with only one occupied child. The surviving branching cells and leaves store their original boxes, even across a skipped level.',
+          'Put all points in a bounding square and recursively split any square with ≥ 2 points into 4 equal subsquares (2ᵈ in ℝᵈ). Empty children are discarded. Because two very close points could cause arbitrarily deep unary chains, we COMPRESS the tree by bypassing every internal node that has only 1 occupied child!',
+          'Each surviving branching node and leaf stores its exact original square box. Compression guarantees at most 2n − 1 total nodes (O(n) space), though the height can still be Ω(n) in the worst case (see Review 22)!',
         ],
+        takeaway:
+          'Compression guarantees O(n) NODES (every internal node has ≥ 2 children ⇒ ≤ n − 1 internal nodes), NOT O(log n) height! Use centroid decomposition (Review 23) for O(log n) point location.',
         proof:
-          'Count the edges in the compressed tree. With n leaves and I internal nodes there are n+I−1 edges. Every internal node has at least two children, so the same edge count is at least 2I. Hence I≤n−1. Height is a different count. Imagine placing one site in a separate quadrant at every split while all the others continue into the same child. Every split has two occupied children and survives compression. The last site can still have n−1 ancestors.',
+          'With n leaves and I internal nodes, a tree has n + I − 1 edges. Since every internal node in a compressed quadtree has ≥ 2 children, there are at least 2I edges, giving 2I ≤ n + I − 1 ⇒ I ≤ n − 1. Height is NOT bounded by log n: peeling off one point per level along a diagonal leaves n − 1 branching nodes in a single chain.',
       },
       {
         title: 'Search by distance to a box',
         pages: '1–2',
         body: [
-          'A priority queue orders unexamined cells by their minimum Euclidean distance to q. From the nearest cell, inspect a stored representative, improve the incumbent distance D if possible, and enqueue its occupied children.',
-          'If R is the smallest pending lower bound, stop once D ≤ (1 + ε)R. Emptying the queue or finding a site at distance zero also certifies the result. The example displays R after enqueuing the children, so this bound applies to the next pending cell.',
+          'Run best-first search with a min-heap ordered by the Euclidean distance from q to each unvisited box. Pop the closest box, test its stored representative site to tighten the best distance D found so far, and push its occupied children.',
+          'Early stopping rule: let R be the smallest box distance left in the heap. As soon as D ≤ (1 + ε)R, STOP and return your current best site! Every unvisited site sits inside some queued box at distance ≥ R, so d* ≥ R ⇒ D ≤ (1 + ε)d*!',
         ],
+        takeaway:
+          'Stopping certificate: D ≤ (1 + ε)R immediately proves D ≤ (1 + ε)d* because the true nearest site (if not yet seen) must lie inside some box still in the heap at distance ≥ R.',
         proof:
-          'Follow a true nearest site through the queue. It begins inside the root. When its cell is opened, either we examine the site or one of the queued children still contains it. In the second case the distance to that child’s box is at most d*, so the smallest queued distance R is at most d* too. The stopping test gives D≤(1+ε)R≤(1+ε)d*. In the first case we already have a site at distance d*. If the queue empties, every leaf has been examined.',
+          'Track the true nearest site p* (at distance d*). Whenever its box is popped, either we just checked p* itself (so D = d*), or one of its pushed children still contains p*—meaning that child’s box distance is ≤ d*, forcing the heap minimum R ≤ d*. Therefore D ≤ (1 + ε)R ≤ (1 + ε)d*.',
       },
       {
         title: 'Why the dimension appears in the bound',
         pages: '2',
         body: [
-          'For 0 < ε < 1, the lecture bounds the cell visits by O(h/ε²) in two dimensions for a compressed tree of height h (counting levels). In fixed dimension d the packing factor becomes O(1/εᵈ). A modified tree can give logarithmic height.',
-          'The example explicitly sorts its frontier and stores subtree membership lists and replay frames. The node and cell-visit bounds describe the geometric structure and search; these additional operations have their own costs.',
+          'How many boxes can be popped before stopping? By a volume-packing argument, at most O(1/εᵈ) maximal disjoint boxes can touch the radius-R ball around q without already triggering the stopping condition—and each has at most h ancestors, giving O(h / εᵈ) cell visits (or O((1/εᵈ) log n) with balanced tree height)!',
         ],
+        takeaway:
+          'Volume packing argument: every popped box before stopping must span width ≥ εR inside a radius-O(R) ball, so at most O(1/εᵈ) disjoint boxes fit!',
         proof: [
-          'Let R be the distance to the last box opened. All earlier boxes touched the disk of radius R about q, since boxes open in order of increasing distance. Yet their tested sites were farther than (1+ε)R, or the search would have stopped before this box. Each earlier square therefore spans a gap of at least εR. Near its contact with the disk it contains a square of area proportional to (εR)² inside the expanded disk.',
-          'Count only earlier boxes with no earlier descendant. Their interiors are disjoint, so their pieces fit into a disk of area O(R²), giving O(1/ε²) boxes. All other earlier boxes are their ancestors, at most h per box. If R=0, at most four interior-disjoint squares touch q. In d dimensions the same volume comparison gives O(h/εᵈ) visits.',
+          'Let R be the distance to the last opened box. Every earlier opened box touched the ball B(q, R), yet its representative was farther than (1 + ε)R (or we would have stopped!). Thus each earlier box must cross the shell of thickness εR, containing a sub-cube of side Ω(εR) inside B(q, (1 + ε)R).',
+          'Consider only the maximal (deepest opened) such boxes: their interiors are pairwise disjoint, so dividing the outer ball’s volume O(Rᵈ) by one sub-cube’s volume Ω((εR)ᵈ) bounds them by O(1/εᵈ). Adding their ≤ h ancestors gives O(h / εᵈ) total visits.',
         ],
       },
     ],
@@ -55,42 +62,50 @@ export const chapters: Chapter[] = [
         title: 'One pair represents many connections',
         pages: '1',
         body: [
-          'For c ≥ 1, a c-WSPD covers each ordered pair of distinct sites exactly once with a cluster pair (A,B), and d(A,B) ≥ c max{diam A, diam B}. Cluster distance is the minimum distance between their members. Reversing a cluster pair covers the opposite orientation.',
-          'A representative edge can serve many endpoint pairs when the clusters are small compared with their separation. This trades a complete Euclidean graph for a sparse one with bounded stretch.',
+          'There are Θ(n²) pairs of sites in a point set—too many to inspect one by one! A c-Well-Separated Pair Decomposition (c-WSPD) compresses ALL Θ(n²) pairs into just O(cᵈ n) cluster pairs (A, B) such that (1) every ordered pair of distinct sites (x, y) is covered by exactly one pair (A, B), and (2) the two clusters are far apart compared to their sizes: dist(A, B) ≥ c · max{diam(A), diam(B)}.',
+          'Intuitively, from any point in A, the entire cluster B looks like one tiny distant dot—so a single edge between representatives approximates all |A|·|B| connections at once!',
         ],
+        takeaway:
+          'WSPD compresses Θ(n²) point pairs into O(n) cluster pairs (for fixed c, d) with dist(A, B) ≥ c · max{diam(A), diam(B)}.',
       },
       {
         title: 'Extract pairs from a compressed quadtree',
         pages: '1–2',
         body: [
-          'Store each cluster S(v) in its quadtree square R(v) of side ℓᵥ and retain a tight enclosing square. Start with the root paired with itself and ignore a singleton paired with itself. For the square-based construction, use the stored cell side as a cluster’s width, with width zero once it contains a single site. Accept a pair when the gap between its tight squares is at least √2 c times the larger width. Two distinct singleton sites always pass. If the test fails, split the side with larger width.',
-          'The example enumerates unordered pairs between sibling subtrees, then applies the same recursive partition principle. It uses the gap between tight rectangles and compares it with c times the larger rectangle diagonal. When the test fails, it splits the cluster with the larger diagonal. A singleton’s tight rectangle is a point, with diagonal zero. The displayed padded outlines make singleton cells visible.',
+          'Build a compressed quadtree on P (storing tight bounding squares at each node) and run a simple recursive pairing routine starting at (root, root): ignore a singleton paired with itself; if the pair (u, v) is already well-separated, output (u, v); otherwise split whichever side has the LARGER square into its children and recurse!',
+          'Because we always split the larger side, both sides stay balanced in scale, and distinct singletons have diameter 0 so they are automatically accepted.',
         ],
+        takeaway:
+          'WSPD extraction rule: if (u, v) isn’t well-separated yet, ALWAYS split the cluster with the LARGER diameter/box!',
         proof:
-          'Follow one ordered pair of distinct sites x,y, starting at the root pair. Each time the algorithm splits the cluster containing x, exactly one child still contains x. The same holds on y’s side. So exactly one branch keeps this pair, and it reaches an accepted pair at the latest when both clusters are singletons. The acceptance test is safe because the gap between the boxes is a lower bound on every distance across the clusters, while each box diagonal bounds all distances within it.',
+          'Follow any specific ordered pair (x, y) from (root, root). Every time the cluster holding x splits, x falls into exactly one child; same for y. So (x, y) follows one unique recursion branch until it is accepted (at latest when both clusters shrink to singletons {x}, {y}). Thus every ordered pair is covered exactly once.',
       },
       {
         title: 'Size and construction time',
         pages: '1–2',
         body: [
-          'A compressed quadtree has at most 2n − 1 nodes. Direct construction can take quadratic time; the lecture uses an O(n log n) construction. Its extraction analysis gives O(c²n) node pairs in the plane.',
-          'For fixed c this yields an O(n)-size decomposition in O(n log n) time. The constants grow when stronger separation is required.',
+          'Why are there only O(c² n) pairs in 2D (and O(cᵈ n) in ℝᵈ)? Charge each emitted pair to the failed split right before it. When a square u of side ℓ fails the separation test against partner v (of side ≤ ℓ), v must sit within distance O(cℓ) of u—and a grid-packing argument proves only O(c²) such partners can ever be tested against u!',
+          'Summing O(c²) partners over the ≤ 2n − 1 nodes of the compressed quadtree gives O(c² n) total pairs, built in O(n log n + c² n) time.',
         ],
+        takeaway:
+          'For fixed separation c and fixed dimension d, a WSPD has O(n) pairs and builds in O(n log n) time.',
         proof: [
-          'Fix a quadtree square u of side ℓ when it is split. Its partner has width at most ℓ, taking a singleton’s width to be zero. The separation test failed, so the tight boxes are less than √2 cℓ apart. Both clusters therefore have points within O(cℓ) of u.',
-          'Now draw the quadtree grid of side ℓ/2. For a smaller partner, its parent was split earlier against u or an ancestor of u, so that parent had side at least ℓ. Two different smaller partners cannot have sites in the same grid cell. Their branching square would lie inside that cell, below the scale at which their parents were split. Partners of width exactly ℓ occupy distinct side-ℓ squares.',
-          'Only O(c²) cells of either size fit in the O(cℓ)-wide neighborhood. Thus u is split against O(c²) partners and creates at most four child pairs per split. Summing over O(n) possible nodes u gives O(c²n) pairs.',
+          'Whenever square u of side ℓ is split against partner v, we have side(v) ≤ ℓ and dist(u, v) < √2 cℓ, so v lies inside an O(cℓ)-wide neighborhood around u.',
+          'If side(v) < ℓ, then v’s parent had side ≥ ℓ (because we always split the larger side!), so distinct smaller partners cannot share the same grid cell of side ℓ/2. Only O(c²) cells of side ℓ or ℓ/2 fit in the O(cℓ) neighborhood around u. Thus each of the O(n) quadtree nodes splits against O(c²) partners, creating O(c² n) pairs total.',
         ],
       },
       {
         title: 'Build a Euclidean spanner',
         pages: '2–3',
         body: [
-          'A t-spanner has a graph path of length at most t‖x − y‖ for every pair x,y, with Euclidean edge weights. For ε > 0 choose c = 4(1 + ε)/ε and connect one representative from each cluster in every accepted pair.',
+          'Choose separation c = 4(1 + ε)/ε and connect ONE arbitrary representative a ∈ A to ONE representative b ∈ B for every WSPD pair (A, B). This sparse graph has only O(n) edges, yet between EVERY pair of sites (x, y) it contains a path of length ≤ (1 + ε)‖x − y‖!',
+          'Running Kruskal’s MST on this O(n)-edge spanner immediately computes a (1 + ε)-approximate Euclidean MST in O(n log n) time (Review 26).',
         ],
+        takeaway:
+          'Set c = 4(1 + ε)/ε + 1 representative edge per WSPD pair ⇒ O(n)-edge (1 + ε)-spanner ⇒ Kruskal gives a (1 + ε)-approximate EMST in O(n log n)!',
         proof: [
-          'Take two sites x and y at distance D and find the cluster pair that covers them. The representative a on x’s side is within D/c of x. The same holds for b and y on the other side. Both distances are smaller than D, so by induction we can reach a from x and y from b with stretch at most 1+ε. A zero-length leg needs no edge.',
-          'Between a and b use the representative edge. By the triangle inequality it costs at most D+‖x−a‖+‖b−y‖. The entire route therefore costs at most D+2(2+ε)D/c ≤ (1+ε)D. At the smallest positive distance, both short legs must be zero, starting the induction.',
+          'Induct on the distance D = ‖x − y‖. Take the pair (A, B) covering (x, y) with representatives a ∈ A, b ∈ B. By separation, ‖x − a‖ ≤ D/c < D and ‖b − y‖ ≤ D/c < D, so by induction G has paths x ⇝ a and b ⇝ y of stretch ≤ t = 1 + ε.',
+          'Concatenating x ⇝ a — b ⇝ y and using ‖a − b‖ ≤ D + ‖x − a‖ + ‖b − y‖ gives total length ≤ D + (t + 1)(2D/c) ≤ D(1 + 4t/c) = (1 + ε)D for c = 4t/ε. At the smallest distance D, Review 24 forces singletons (x = a, y = b), anchoring the base case.',
         ],
       },
     ],
