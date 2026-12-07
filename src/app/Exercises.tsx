@@ -3,6 +3,8 @@ import { exercises, groups } from './catalog'
 import type { Exercise } from './catalog'
 import { lecturesByExercise, companionExample, exerciseHref } from './practice'
 import { Icon } from './Artwork'
+import { companionSolutions } from './companionSolutions'
+import { RepresentativeFigure } from '../review/ProofFigures'
 import './exercises.css'
 
 type SetName = 'all' | 'review' | 'companion'
@@ -92,6 +94,7 @@ function ExerciseRow({ item }: { item: Exercise }) {
       </article>
     )
   }
+  const solution = companionSolutions[item.id]
   return (
     <article className="ex-entry">
       <details>
@@ -102,7 +105,7 @@ function ExerciseRow({ item }: { item: Exercise }) {
             <span className="ex-topic">{groups[item.group]}</span>
           </span>
           <span className="ex-hint-label">
-            Hint{' '}
+            Practice{' '}
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="m4 6 4 4 4-4"
@@ -115,7 +118,16 @@ function ExerciseRow({ item }: { item: Exercise }) {
           </span>
         </summary>
         <div className="ex-hint">
-          <p>{item.hint}</p>
+          <p className="companion-prompt">{solution.problem}</p>
+          <details className="companion-disclosure">
+            <summary>Hint</summary>
+            <p>{item.hint}</p>
+          </details>
+          <details className="companion-disclosure">
+            <summary>Worked solution</summary>
+            {solution.answer.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {item.id === 'E14' && <RepresentativeFigure />}
+          </details>
           <ExerciseLinks item={item} />
         </div>
       </details>
@@ -147,8 +159,7 @@ export default function Exercises() {
       <header className="ex-heading">
         <h1>Exercises</h1>
         <p>
-          Each review problem includes a hint and a worked solution. The companion set offers
-          additional practice.
+          Each problem has a hint and a worked solution. Open either when you are ready to check your reasoning.
         </p>
       </header>
       <div className="ex-tools">

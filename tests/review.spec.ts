@@ -63,6 +63,26 @@ test('exercise links from a lecture and search preserve navigation and solution 
   await expect(search).toHaveValue('Review 16')
 })
 
+test('companion prompts, hints and full answers can be read independently', async ({ page }) => {
+  await page.goto('/#/exercises?set=companion')
+  const rows = page.locator('.ex-entry')
+  await expect(rows).toHaveCount(14)
+  for (const row of await rows.all()) {
+    await row.locator('details > summary').first().click()
+    await expect(row.locator('.companion-prompt')).toBeVisible()
+    const hint = row.locator('.companion-disclosure').filter({ has: page.locator('summary', { hasText: /^Hint$/ }) })
+    const answer = row.locator('.companion-disclosure').filter({ has: page.locator('summary', { hasText: /^Worked solution$/ }) })
+    await expect(answer).not.toHaveAttribute('open', '')
+    await answer.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    await expect(answer.locator('p').first()).toBeVisible()
+    await expect(hint).not.toHaveAttribute('open', '')
+    await hint.locator('summary').click()
+    await expect(hint.locator('p')).toBeVisible()
+  }
+  await expect(page.getByRole('combobox', { name: 'Representative of' })).toBeVisible()
+})
+
 test('proof figures connect a geometric choice to its numerical result', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/#/exercises/review-09')

@@ -121,7 +121,7 @@
 .ex-entry {
   border-bottom: 1px solid var(--line, #d3d8d6);
 }
-.ex-entry summary,
+.ex-entry > details > summary,
 .ex-problem-link {
   display: grid;
   align-items: center;
@@ -139,10 +139,10 @@
 .ex-problem-link > svg {
   color: var(--blue);
 }
-.ex-entry summary::-webkit-details-marker {
+.ex-entry > details > summary::-webkit-details-marker {
   display: none;
 }
-.ex-entry summary:hover,
+.ex-entry > details > summary:hover,
 .ex-problem-link:hover,
 .ex-entry details[open] {
   background: var(--surface-soft);
@@ -226,7 +226,7 @@
     max-width: none;
     flex-basis: 100%;
   }
-  .ex-entry summary,
+  .ex-entry > details > summary,
   .ex-problem-link {
     grid-template-columns: 4.55rem 1fr auto;
     gap: 0.5rem;
@@ -246,8 +246,24 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ex-entry summary,
+  .ex-entry > details > summary,
   .ex-problem-link {
     transition: none;
   }
+}
+
+.ex-hint .companion-prompt {
+  margin-bottom: .8rem;
+}
+.companion-disclosure {
+  border-top: 1px solid var(--line);
+}
+.companion-disclosure > summary {
+  padding: .6rem 0;
+  font-weight: 600;
+}
+.companion-disclosure p {
+  margin: 0 0 .75rem;
+  max-width: 72ch;
+  overflow-wrap: anywhere;
 }
