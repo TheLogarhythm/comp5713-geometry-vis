@@ -66,6 +66,15 @@ test('Fortune circle events recover exactly the empty triangles and valid arc br
     for (let k = 0; k < events.length; k++) {
       const e = events[k]
       if (k > 0) assert.ok(e.d > events[k - 1].d)
+      if (e.action === 'site') {
+        assert.equal(e.arcs[e.index], e.site)
+        if (e.splitSite !== undefined) {
+          assert.equal(e.arcs[e.index - 1], e.splitSite)
+          assert.equal(e.arcs[e.index + 1], e.splitSite)
+        }
+      } else {
+        assert.deepEqual(e.arcs.slice(e.index - 1, e.index + 1), [e.triple![0], e.triple![2]])
+      }
       const d = e.d + Math.min(0.001, ((events[k + 1]?.d ?? e.d + 1) - e.d) / 3)
       let last = -Infinity
       for (let j = 1; j < e.arcs.length; j++) {
@@ -87,6 +96,10 @@ test('incremental legalization builds precisely the lower hull projection and pr
     assert.deepEqual(mesh.faces.map(key).sort(), emptyTriangles(sites).map(key).sort())
     const finalFlips = mesh.events.filter((e) => e.site === sites.length - 1 && e.action === 'flip')
     assert.equal(finalFlips.length, level === 'simple' ? 1 : 4)
+    for (const event of mesh.events) {
+      assert.equal(event.pending, event.queue.length)
+      assert.ok(event.path.every((id) => insideTriangle(sites[event.site], mesh.history[id].tri, sites)))
+    }
     for (const face of mesh.faces) {
       const vertices = face.map((i) => sites[i])
       const q: P2 = [
@@ -105,10 +118,24 @@ test('incremental legalization builds precisely the lower hull projection and pr
 test('constrained disk returns both two-site and three-site optimal certificates', () => {
   for (const level of levels) {
     const sites = diskSets[level],
-      { disk, support } = minimumDisk(sites)
+      { calls, disk, events, support } = minimumDisk(sites)
     assert.ok(disk)
     assert.equal(support.length, level === 'simple' ? 2 : 3)
     assert.ok(sites.every((p) => distance(p, disk.center) <= disk.radius + 1e-8))
+    for (const [id, call] of calls.entries()) {
+      if (call.parent === undefined) {
+        assert.equal(id, 0)
+        assert.equal(call.count, sites.length)
+        continue
+      }
+      const parent = calls[call.parent]
+      const branch = parent.children.indexOf(id)
+      assert.ok(branch === 0 || branch === 1)
+      assert.equal(call.count, parent.count - 1)
+      const action = branch === 0 ? 'descend' : 'outside'
+      assert.ok(events.some((e) => e.call === call.parent && e.action === action && e.callsStarted === id))
+      assert.deepEqual(call.boundary, branch === 0 ? parent.boundary : [...parent.boundary, call.count])
+    }
     if (support.length === 2) close(disk.radius, distance(sites[support[0]], sites[support[1]]) / 2)
     else {
       const [a, b, c] = support.map((i) => sites[i])

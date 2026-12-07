@@ -15,6 +15,8 @@ export interface InsertionEvent {
   opposite?: number
   position?: CirclePosition
   pending: number
+  path: number[]
+  queue: [number, number][]
 }
 
 // The first three real sites enclose the others. Presets avoid edge hits and circle ties.
@@ -51,17 +53,19 @@ export function insertSites(sites: P2[]) {
   }
   for (let p = 3; p < sites.length; p++) {
     const queue: [number, number][] = []
+    const path = locate(sites[p])
     const save = (action: InsertionEvent['action'], extra: Partial<InsertionEvent> = {}) => {
       events.push({
         action,
         site: p,
         faces: Array.from(live, (id) => history[id].tri),
         pending: queue.length,
+        path,
+        queue: [...queue],
         ...extra,
       })
     }
-    const path = locate(sites[p]),
-      parent = path[path.length - 1]
+    const parent = path[path.length - 1]
     const tri = history[parent].tri
     if (tri.some((vertex, i) => orient(sites[vertex], sites[tri[(i + 1) % 3]], sites[p]) === 0))
       throw Error('Insertion on an existing edge needs a separate edge split.')

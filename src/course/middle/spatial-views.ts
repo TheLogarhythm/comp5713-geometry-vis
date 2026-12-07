@@ -60,7 +60,8 @@ export function voronoiTrace(level: Level, selected = 1) {
     frames.push(
       frame(
         2,
-        'Intersect the current polygon with the half-plane containing ' + name(id) + '.',
+        'Keep the part of the polygon on ' + name(id) + '’s side of the bisector. Every remaining position is at least as close to ' +
+          name(id) + ' as to ' + name(j) + '.',
         [polygon(poly, 'active'), bisector, ...pickSites],
         [['Boundary vertices', String(poly.length)]],
         true,
@@ -76,7 +77,7 @@ export function voronoiTrace(level: Level, selected = 1) {
   frames.push(
     frame(
       3,
-      'The highlighted cell and its neighbors share edges. Dashed links join the corresponding sites.',
+      'The highlighted cell survived every rival’s cut. Where two cells share an edge, points are tied between their sites, so the dashed dual links join those sites.',
       [
         ...diagram,
         ...closeNeighbors.map((j) => line(sites[id], sites[j], 'accent', true)),
@@ -129,14 +130,16 @@ export function beachTrace(level: Level) {
       ...vertices.map((v) => point(transform(v), '', 'accent')),
       ...sites.map((p, i) => point(transform(p), name(i), p[1] > e.d ? 'muted' : 'ink')),
     )
-    frames.push(
-      frame(
+    frames.push({
+      ...frame(
         e.action === 'site' ? 1 : 3,
         e.action === 'site'
-          ? 'Site ' + name(e.site) + ' enters. Its focus gives a new arc on the moving beach.'
-          : 'The middle arc ' +
-              name(e.site) +
-              ' disappears. The circle center is a Voronoi vertex.',
+          ? e.splitSite === undefined
+            ? name(e.site) + ' is the first site the sweep reaches. It creates the first beach arc.'
+            : 'The sweep reaches ' + name(e.site) + ' under an arc from ' + name(e.splitSite) +
+              '. The new arc splits that older arc into two pieces.'
+          : 'The two ends of arc ' + name(e.site) +
+              ' meet, so the arc disappears. The three involved sites tie at the circle center, creating a Voronoi vertex.',
         marks,
         [
           ['Event', e.action],
@@ -145,7 +148,20 @@ export function beachTrace(level: Level) {
         ],
         e.action === 'circle',
       ),
-    )
+      structure: {
+        title: 'Beach arcs from left to right',
+        direction: 'right',
+        nodes: e.arcs.map((site, i) => ({
+          id: String(i),
+          label: name(site),
+          children: i + 1 < e.arcs.length ? [String(i + 1)] : [],
+        })),
+        focus: e.action === 'site' ? [String(e.index)] : [String(e.index - 1), String(e.index)],
+        caption: e.action === 'site'
+          ? 'The new arc is highlighted. Repeated letters indicate separate arcs from the same site.'
+          : 'The two surviving neighbors are highlighted. They become adjacent after the middle arc disappears.',
+      },
+    })
   }
   frames.push(
     frame(
@@ -217,7 +233,9 @@ export function liftingTrace(level: Level, selected = 1): Frame[] {
     {
       ...frame(
         1,
-        'The three selected lifts span a plane. Every other lifted site lies above this facet.',
+        level === 'simple'
+          ? 'The three lifts define a plane. They are the whole input, so their triangle qualifies as a lower facet.'
+          : 'The lifts of ' + tag(chosen) + ' define a plane. The other lifted sites lie above it, so the plane supports the hull from below.',
         diskMarks,
         [['Facet', tag(chosen)]],
         true,
@@ -231,7 +249,7 @@ export function liftingTrace(level: Level, selected = 1): Frame[] {
     {
       ...frame(
         2,
-        'The facet projects to a triangle with an empty circumdisk. Its center is the dual Voronoi vertex.',
+        'Drop the facet back to the plane. Sites above the supporting plane project outside the circumcircle, so the triangle is Delaunay. The circle center is a Voronoi vertex.',
         [...diskMarks, point(disk.center, 'v', 'accent')],
         [
           ['Triangle', tag(chosen)],

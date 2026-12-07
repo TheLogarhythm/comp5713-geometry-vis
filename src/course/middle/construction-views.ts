@@ -1,6 +1,6 @@
 import type { CourseExample, Difficulty, Frame, Mark, Scene3D, Tone } from '../types'
 import { frame, tag, name, point, siteMarks, edges, line, polygon, circle } from './drawing'
-import { circumcircle, distance } from './planar'
+import { circumcircle } from './planar'
 import type { P2 } from './planar'
 import { insertSites } from './legalize'
 import { minimumDisk } from './disk'
@@ -18,9 +18,9 @@ import spaceSource from './space.ts?raw'
 export function insertionTrace(level: Difficulty): Frame[] {
   const sites = insertionSets[level],
     p = sites.length - 1
-  const events = insertSites(sites).events.filter((e) => e.site === p)
+  const { history, events } = insertSites(sites)
   let flips = 0
-  return events.map((e) => {
+  return events.filter((e) => e.site === p).map((e) => {
     const marks: Mark[] = e.local
       ? [
           polygon(
@@ -40,11 +40,11 @@ export function insertionTrace(level: Difficulty): Frame[] {
           name(p) +
           ' in the shaded face ' +
           tag(e.local!) +
-          '. The surrounding mesh is already Delaunay.'
+          '. The history search follows triangles that contain ' + name(p) + ' until it reaches this live face.'
         break
       case 'split':
         code = 1
-        message = 'Connect the new site to each corner. Queue the three old edges opposite it.'
+        message = 'Connect ' + name(p) + ' to the three corners. Check the old edges because the triangle on their inner side has changed.'
         break
       case 'test': {
         code = 2
@@ -79,7 +79,7 @@ export function insertionTrace(level: Difficulty): Frame[] {
           ' by ' +
           name(p) +
           name(e.opposite!) +
-          '. Queue the newly exposed opposite edges.'
+          '. Two edges now border different triangles, so add them to the stack.'
         break
       case 'done':
         code = 4
@@ -91,7 +91,7 @@ export function insertionTrace(level: Difficulty): Frame[] {
         point(pos, name(i), i === p ? 'active' : i === e.opposite ? 'accent' : 'ink'),
       ),
     )
-    return frame(
+    const step = frame(
       code,
       message,
       marks,
@@ -102,6 +102,38 @@ export function insertionTrace(level: Difficulty): Frame[] {
       ],
       e.action === 'flip',
     )
+    if (e.action === 'locate') {
+      return {
+        ...step,
+        structure: {
+          title: 'Path to the containing triangle',
+          nodes: e.path.map((id, i) => ({
+            id: String(id),
+            label: tag(history[id].tri),
+            children: i + 1 < e.path.length ? [String(e.path[i + 1])] : [],
+          })),
+          focus: e.path.map(String),
+          caption: 'Each triangle on this search path contains the incoming site. The last triangle is the face about to split.',
+        },
+      }
+    }
+    const queue = [...e.queue].reverse()
+    if (e.action === 'test') queue.unshift(e.edge!)
+    return {
+      ...step,
+      structure: {
+        title: 'Edges to check',
+        nodes: queue.map((entry, i) => ({
+          id: String(i),
+          label: tag(entry),
+          children: i + 1 < queue.length ? [String(i + 1)] : [],
+        })),
+        focus: queue.length ? ['0'] : [],
+        caption: e.action === 'test'
+          ? 'Read downward. The highlighted edge is under test. The edges below it are waiting on the stack.'
+          : queue.length ? 'The most recently stacked edge is checked first.' : 'The stack is empty.',
+      },
+    }
   })
 }
 
@@ -113,6 +145,13 @@ export function historyTrace(level: Difficulty, value = 312) {
   return path.map((id, k) => {
     const n = r.history[id],
       leaf = n.children.length === 0
+    const recent = path.slice(Math.max(0, k - 2), k + 1)
+    const neighborhood = new Set([...recent, ...n.children])
+    for (const [parent, node] of r.history.entries()) {
+      if (node.children.some((child) => child === id || n.children.includes(child)))
+        neighborhood.add(parent)
+    }
+    const next = path[k + 1]
     const marks: Mark[] = [
       ...edges(sites, r.faces),
       polygon(
@@ -127,13 +166,12 @@ export function historyTrace(level: Difficulty, value = 312) {
       ...siteMarks(sites),
       point(query, 'q', 'accent'),
     ]
-    return frame(
+    const step = frame(
       leaf ? 2 : k === 0 ? 0 : 1,
       leaf
-        ? 'This live triangle contains q. The earlier splits and flips remain in the history.'
-        : 'Inspect the children of ' +
-            tag(n.tri) +
-            '. Descend to a replacement triangle containing q.',
+        ? 'Triangle ' + tag(n.tri) + ' contains q and has no replacements. It is the live face we were looking for.'
+        : 'The search is at ' + tag(n.tri) + '. Its replacement ' + tag(r.history[next].tri) +
+            ' contains q, so the search follows that link.',
       marks,
       [
         ['Current face', tag(n.tri)],
@@ -142,6 +180,19 @@ export function historyTrace(level: Difficulty, value = 312) {
       ],
       true,
     )
+    return {
+      ...step,
+      structure: {
+        title: 'Triangle replacement history',
+        nodes: [...neighborhood].sort((a, b) => a - b).map((nodeId) => ({
+          id: String(nodeId),
+          label: tag(r.history[nodeId].tri),
+          children: r.history[nodeId].children.filter((child) => neighborhood.has(child)).map(String),
+        })),
+        focus: recent.map(String),
+        caption: 'Shows nearby history links. Arrows go from retired triangles to their replacements. Both triangles in a flip link to the same replacements.',
+      },
+    }
   })
 }
 
@@ -151,66 +202,108 @@ export function diskTrace(level: Difficulty) {
   return result.events.map((e) => {
     const marks: Mark[] = []
     if (e.disk) {
-      for (let i = 0; i < sites.length; i++)
-        if (distance(sites[i], e.disk.center) < e.disk.radius - 1e-6)
-          marks.push(point(sites[i], '', 'muted'))
       marks.push(
         circle(e.disk.center, e.disk.radius, 'active'),
         point(e.disk.center, 'c', 'active'),
       )
     }
     marks.push(
-      ...sites.map((s, i) =>
-        point(s, name(i), e.boundary.includes(i) ? 'active' : i === e.point ? 'accent' : 'muted'),
-      ),
+      ...sites.map((s, i) => {
+        const active = i < result.calls[e.call].count
+        return point(s, name(i), e.boundary.includes(i) ? 'active' : i === e.point ? 'accent' : active ? 'ink' : 'muted')
+      }),
     )
     const boundary = e.boundary.map(name).join(' · ') || '∅'
-    switch (e.action) {
-      case 'base':
-        return frame(
-          0,
-          'The recursion reaches a base case. Construct the disk fixed by ' +
-            (boundary === '∅' ? 'the empty boundary' : boundary) +
-            '.',
-          marks,
-          [
-            ['Boundary R', boundary],
-            ['Radius', e.disk?.radius.toFixed(1) ?? 'Empty'],
-          ],
-        )
-      case 'outside':
-        return frame(
-          3,
-          name(e.point!) +
-            ' violates the current disk. Recurse with this site forced onto the boundary.',
-          marks,
-          [
-            ['Previous boundary', boundary],
-            ['Add to R', name(e.point!)],
-          ],
-          true,
-        )
-      case 'inside':
-        return frame(
-          2,
-          name(e.point!) +
-            ' is inside or on the disk. Keep the solution of the smaller subproblem.',
-          marks,
-          [
-            ['Boundary R', boundary],
-            ['Test site', name(e.point!)],
-          ],
-        )
-      case 'done':
-        return frame(
-          4,
-          'All sites are enclosed. The highlighted boundary sites certify the final radius.',
-          marks,
-          [
-            ['Support', boundary],
-            ['Radius', e.disk!.radius.toFixed(1)],
-          ],
-        )
+    const activePath: number[] = []
+    let id: number | undefined = e.call
+    while (id !== undefined && activePath.length < 5) {
+      activePath.unshift(id)
+      id = result.calls[id].parent
+    }
+    const visibleCalls = new Set(activePath)
+    for (const call of activePath.slice(-3)) {
+      for (const child of result.calls[call].children) {
+        if (child < e.callsStarted) visibleCalls.add(child)
+      }
+    }
+    const step = (): Frame => {
+      switch (e.action) {
+        case 'descend':
+          return frame(
+            1,
+            'Set ' + name(e.point!) + ' aside and first solve for the other sites with the same boundary constraints.',
+            marks,
+            [['Boundary R', boundary], ['Temporarily removed', name(e.point!)]],
+          )
+        case 'base':
+          return frame(
+            0,
+            [
+              'There are no remaining sites or boundary constraints. Return an empty disk.',
+              'Only ' + boundary + ' is required. Return a radius-zero disk centered at that site.',
+              'No free sites remain. Use ' + boundary + ' as the endpoints of the diameter.',
+              'Three required sites fix the circle. Return the disk through ' + boundary + '.',
+            ][e.boundary.length],
+            marks,
+            [
+              ['Boundary R', boundary],
+              ['Radius', e.disk?.radius.toFixed(1) ?? 'Empty'],
+            ],
+          )
+        case 'outside':
+          return frame(
+            3,
+            e.disk
+              ? name(e.point!) + ' lies outside the disk. To enclose it, solve again with it required on the boundary.'
+              : 'The smaller problem returned an empty disk. Solve again with ' + name(e.point!) + ' on the boundary.',
+            marks,
+            [
+              ['Previous boundary', boundary],
+              ['Add to R', name(e.point!)],
+            ],
+            true,
+          )
+        case 'inside':
+          return frame(
+            2,
+            'The disk already covers ' + name(e.point!) + '. It was minimal without that site, so it is still minimal with it.',
+            marks,
+            [
+              ['Boundary R', boundary],
+              ['Test site', name(e.point!)],
+            ],
+          )
+        case 'done':
+          return frame(
+            4,
+            e.boundary.length === 2
+              ? 'The disk encloses all sites. The highlighted pair fixes its diameter, so a smaller disk could not cover both.'
+              : 'The disk encloses all sites. The three highlighted sites fix the circumcircle and enclose its center, certifying the minimum.',
+            marks,
+            [
+              ['Support', boundary],
+              ['Radius', e.disk!.radius.toFixed(1)],
+            ],
+          )
+      }
+    }
+    return {
+      ...step(),
+      structure: {
+        title: 'Enclosing disk recursion',
+        nodes: [...visibleCalls].sort((a, b) => a - b).map((call) => {
+          const state = result.calls[call]
+          return {
+            id: String(call),
+            label: state.count + ' left · ' + (state.boundary.map(name).join('') || '∅'),
+            children: state.children.filter((child) => visibleCalls.has(child)).map(String),
+          }
+        }),
+        focus: activePath.map(String),
+        caption: e.action === 'done'
+          ? 'The root call returned the minimum disk. Its visible children show the first trial and any retry with a forced boundary site.'
+          : 'Highlighted calls show the current call and up to four callers. Each label lists free sites remaining and required boundary sites.',
+      },
     }
   })
 }
@@ -248,7 +341,8 @@ export function ballTrace(level: Difficulty, percent = 8) {
     frames.push({
       ...frame(
         1,
-        'Compute the exact ball of the current coreset. Its radius is a lower bound on the full optimum.',
+        'Find the smallest ball covering ' + round.subset.map(name).join(', ') +
+          '. Any ball covering all sites must have at least this radius.',
         [],
         values,
       ),
@@ -257,9 +351,9 @@ export function ballTrace(level: Difficulty, percent = 8) {
     frames.push({
       ...frame(
         2,
-        'Expand the ball by a factor of ' +
+        'Expand the ball without moving its center. The radius grows by a factor of ' +
           (1 + eps).toFixed(2) +
-          ' and measure the farthest distance to ' +
+          ', and the farthest site is ' +
           name(p) +
           '.',
         [],
@@ -271,7 +365,7 @@ export function ballTrace(level: Difficulty, percent = 8) {
       ...frame(
         round.accepted ? 3 : 4,
         round.accepted
-          ? 'The expanded ball contains every site. Its radius meets the requested approximation factor.'
+          ? 'The expanded ball covers the farthest site, so it covers every site and meets the requested radius allowance.'
           : name(p) +
               ' lies outside the expanded ball. Include it in the coreset and recompute the center.',
         [],
@@ -318,7 +412,7 @@ export function hullTrace3D(level: Difficulty) {
     }
     if (e.action === 'visible') {
       line = 1
-      message = 'From ' + name(e.p) + ', the highlighted facets face outward toward the new site.'
+      message = name(e.p) + ' lies on the outside of each highlighted face’s plane. Those faces form the visible patch.'
     }
     if (e.action === 'horizon') {
       line = 3
@@ -330,7 +424,7 @@ export function hullTrace3D(level: Difficulty) {
       message =
         'Remove the visible patch and connect every horizon edge to ' +
         name(e.p) +
-        '. Update the conflict lists for these new facets.'
+        '. The new triangular faces close the surface around the enlarged hull.'
     }
     return {
       ...frame(
@@ -357,8 +451,8 @@ export const constructionExamples: CourseExample[] = [
     title: 'Incremental edge legalization',
     question: 'How far can one insertion change the triangulation?',
     cases: {
-      simple: 'Insert a fifth site and decide one strict edge flip.',
-      challenge: 'Insert the fifteenth site into a triangulation and follow four successive flips.',
+      simple: 'Insert E and watch one illegal diagonal flip.',
+      challenge: 'Insert O and follow four flips as each diagonal change exposes more edges to check.',
     },
     pseudocode: [
       'locate the triangle containing p',
@@ -391,8 +485,8 @@ export const constructionExamples: CourseExample[] = [
     title: 'Triangle history search',
     question: 'How does a retired triangle still help locate a point?',
     cases: {
-      simple: 'Follow a query through one split and a flip.',
-      challenge: 'Search a deeper history after twelve insertions into the outer triangle.',
+      simple: 'Move q and follow the triangle replacements after two insertions.',
+      challenge: 'Search a deeper history after twelve insertions. Look for two retired triangles sharing the same replacements.',
     },
     control: { label: 'Query x-coordinate', min: 180, max: 405, step: 1, initial: 312 },
     pseudocode: [
@@ -420,9 +514,9 @@ export const constructionExamples: CourseExample[] = [
     title: 'Minimum enclosing disk',
     question: 'When must a site become a boundary constraint?',
     cases: {
-      simple: 'A diameter pair encloses two other sites.',
+      simple: 'Follow the calls for four sites. Two sites eventually fix the diameter.',
       challenge:
-        'A fixed twelve-site permutation repeatedly changes the constrained disk and ends with three support sites.',
+        'Follow twelve sites through repeated retries. Three sites eventually fix the circle.',
     },
     pseudocode: [
       'if P is empty or |R| = 3: return boundaryDisk(R)',
@@ -437,7 +531,7 @@ export const constructionExamples: CourseExample[] = [
     notes: [
       {
         title: 'Signal',
-        body: 'The ring is the current candidate disk. The tested site is blue. Orange boundary sites in R are already constrained to the circle.',
+        body: 'The ring is the current candidate disk. Blue marks the tested site. Orange marks required boundary sites, and dark labels mark the remaining sites for this call.',
       },
       {
         title: 'Running time',

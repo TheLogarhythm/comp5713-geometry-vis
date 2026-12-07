@@ -22,6 +22,8 @@ export type BeachEvent = {
   site: number
   d: number
   arcs: number[]
+  index: number
+  splitSite?: number
   center?: P2
   radius?: number
   triple?: number[]
@@ -46,6 +48,8 @@ export function fortuneEvents(sites: P2[]) {
     if (i !== undefined && (!next || sites[i][1] <= next.d)) {
       waiting.shift()
       height = sites[i][1]
+      let index = 0
+      let splitSite: number | undefined
       if (!arcs.length) arcs.push(i)
       else {
         let j = 0
@@ -54,9 +58,11 @@ export function fortuneEvents(sites: P2[]) {
           sites[i][0] > breakpoint(sites[arcs[j]], sites[arcs[j + 1]], height)
         )
           j++
-        arcs.splice(j, 1, arcs[j], i, arcs[j])
+        splitSite = arcs[j]
+        arcs.splice(j, 1, splitSite, i, splitSite)
+        index = j + 1
       }
-      events.push({ action: 'site', site: i, d: height, arcs: [...arcs] })
+      events.push({ action: 'site', site: i, d: height, arcs: [...arcs], index, splitSite })
     } else if (next) {
       height = next.d
       const triple = arcs.slice(next.index - 1, next.index + 2)
@@ -69,6 +75,7 @@ export function fortuneEvents(sites: P2[]) {
         center: next.center,
         radius: next.radius,
         arcs: [...arcs],
+        index: next.index,
       })
     } else break
   }
