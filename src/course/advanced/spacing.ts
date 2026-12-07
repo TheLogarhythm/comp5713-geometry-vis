@@ -80,7 +80,7 @@ export function traceSpacing(level: Case, epsilon = 0.6): Frame[] {
       key: false,
       marks: base,
       message:
-        'Concentric ellipses share the two endpoints as foci. The largest ellipse bounds the region needed by the approximation argument.',
+        'Every dashed ellipse has foci s and t. The outer ellipse bounds the region to sample, and the slanted line is the mesh edge being sampled.',
       values: [
         ['Cost anisotropy ρ', String(rho)],
         ['Link budget k', String(k)],
@@ -94,7 +94,7 @@ export function traceSpacing(level: Case, epsilon = 0.6): Frame[] {
       line: 1,
       marks: [...base, ...saved, line(xy(seg.from), xy(seg.to), 'accent'), ...ends],
       message:
-        'Cut the mesh edge at each ellipse crossing. This piece lies in band ' + seg.zone + '.',
+        'The highlighted endpoints are consecutive ellipse crossings. The segment between them lies in band ' + seg.zone + ' (band 0 is outermost).',
     })
     const displayed = Math.min(14, seg.count)
     const ticks = Array.from({ length: displayed + 1 }, (_, j) =>
@@ -114,7 +114,8 @@ export function traceSpacing(level: Case, epsilon = 0.6): Frame[] {
         text(45, 309, 'Dots show up to 15 sample positions per piece.'),
       ],
       message:
-        'Choose enough equal intervals to keep the spacing at most εL / (2ⁱ⁺¹ · 6k). Farther bands can use longer intervals.',
+        'Divide this piece into ' + seg.count + ' equal intervals. The step is ' + seg.pitch.toPrecision(3) +
+        ', within the band’s limit of ' + seg.delta.toPrecision(3) + '. Inner bands use tighter spacing.',
       values: [
         ['Band', String(seg.zone)],
         ['Intervals on this piece', String(seg.count)],

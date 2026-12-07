@@ -91,19 +91,21 @@ export function dijkstra(graph: ReturnType<typeof steinerGraph>, start: number, 
   const d = graph.points.map(() => Infinity),
     previous = graph.points.map(() => -1)
   const done = new Set<number>(),
-    settled: { node: number; distance: number }[] = []
+    settled: { node: number; distance: number; improved: number[] }[] = []
   d[start] = 0
   while (done.size < d.length) {
     let u = -1
     for (let j = 0; j < d.length; j++) if (!done.has(j) && (u === -1 || d[j] < d[u])) u = j
     if (u === -1 || !Number.isFinite(d[u])) break
     done.add(u)
-    settled.push({ node: u, distance: d[u] })
+    const improved: number[] = []
+    settled.push({ node: u, distance: d[u], improved })
     if (u === end) break
     for (const [v, w] of graph.adj[u])
       if (d[u] + w < d[v]) {
         d[v] = d[u] + w
         previous[v] = u
+        improved.push(v)
       }
   }
   const route: number[] = []
@@ -150,7 +152,7 @@ export function tracePath(level: Case, samples = 2): Frame[] {
       key: true,
       marks: base,
       message:
-        'Triangles carry direction-dependent travel costs. Each arrow points along its face’s cheaper direction.',
+        'The arrows show the cheapest direction of travel in each triangle. Small gray dots are extra sites sampled along the triangle edges.',
       values: [
         ['Free triangles', String(surface.faces.length)],
         ['Interior samples per edge', String(samples)],
@@ -160,20 +162,27 @@ export function tracePath(level: Case, samples = 2): Frame[] {
       line: 1,
       marks: base,
       message:
-        'Join every ordered pair of sampled boundary sites on a common face. On a shared edge, keep the cheaper incident-face cost.',
+        'Connect every pair of sites on a triangle boundary in both directions. For each direction along a shared edge, use the cheaper of its two triangle costs.',
       values: [
         ['Graph vertices', String(graph.points.length)],
         ['Directed edges', String(graph.adj.reduce((s, a) => s + a.size, 0))],
       ],
     },
   ]
+  const siteName = (i: number) => i === surface.start ? 's' : i === surface.end ? 't' : 'site ' + (i + 1)
   const finished: Mark[] = []
   for (const [index, visit] of result.settled.entries()) {
     finished.push({ ...point(graph.points[visit.node], '', 'active'), r: 2.6 })
     frames.push({
       line: 2,
-      marks: [...base, ...finished, point(graph.points[visit.node], '', 'accent')],
-      message: 'Settle the smallest tentative travel cost. Relax the outgoing directed edges.',
+      marks: [
+        ...base, ...finished,
+        ...visit.improved.map((v) => line(graph.points[visit.node], graph.points[v], 'accent', true)),
+        point(graph.points[visit.node], siteName(visit.node), 'accent'),
+      ],
+      message: 'Finalize the cost to ' + siteName(visit.node) + ' at ' + f(visit.distance) + '. ' +
+        (visit.node === surface.end ? 'The destination is settled, so the search ends.' :
+          visit.improved.length ? 'The dashed links show ' + visit.improved.length + ' neighbors whose known costs just dropped.' : 'Its outgoing links offer no cheaper costs.'),
       values: [
         ['Settled vertices', String(index + 1)],
         ['Cost from s', f(visit.distance)],
@@ -194,7 +203,7 @@ export function tracePath(level: Case, samples = 2): Frame[] {
       ),
     ],
     message:
-      'Follow predecessor links from t to s. The highlighted path minimizes travel cost on this sampled graph.',
+      'Follow the saved predecessors from t back to s. The highlighted route has ' + route.length + ' links and costs ' + f(result.cost) + ' from s to t.',
     values: [
       ['Travel cost', f(result.cost)],
       ['Links', String(route.length)],

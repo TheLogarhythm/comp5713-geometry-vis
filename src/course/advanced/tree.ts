@@ -1,4 +1,4 @@
-import { type Point, type Case } from './draw.ts'
+import { label, type Point, type Case } from './draw.ts'
 export type Box = { x: number; y: number; side: number }
 export type Node = { box: Box; indices: number[]; children: Node[]; depth: number; skipped: number }
 
@@ -52,7 +52,9 @@ function enclosingSquare(points: Point[]): Box {
   return { x: origin(xmin, xmax), y: origin(ymin, ymax), side }
 }
 
-export function compressedTree(points: Point[], initial?: Box): Node {
+export type BuildStep = { box: Box; indices: number[]; depth: number; quadrants: number[]; parent?: Node; kept?: Node }
+
+export function compressedTree(points: Point[], initial?: Box, record?: (step: BuildStep) => void): Node {
   if (
     !points.length ||
     points.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y)) ||
@@ -68,8 +70,12 @@ export function compressedTree(points: Point[], initial?: Box): Node {
     points.some((p) => p.x < root.x || p.x > right || p.y < root.y || p.y > bottom)
   )
     throw new RangeError('The root must be a finite square enclosing every site.')
-  function build(indices: number[], box: Box, depth: number, skipped: number): Node {
-    if (indices.length === 1) return { indices, box, children: [], depth, skipped }
+  function build(indices: number[], box: Box, depth: number, skipped: number, parent?: Node): Node {
+    const node: Node = { indices, box, children: [], depth, skipped }
+    if (indices.length === 1) {
+      record?.({ box, indices, depth, quadrants: [], parent, kept: node })
+      return node
+    }
     const half = box.side / 2
     if (half === 0) throw new RangeError('These sites cannot be separated at this precision.')
     const groups: number[][] = [[], [], [], []]
@@ -80,17 +86,15 @@ export function compressedTree(points: Point[], initial?: Box): Node {
     const parts = groups
       .map((v, i) => ({ v, x: box.x + (i % 2) * half, y: box.y + Math.floor(i / 2) * half }))
       .filter((p) => p.v.length)
+    const quadrants = groups.flatMap((group, i) => group.length ? [i] : [])
     if (parts.length === 1) {
+      record?.({ box, indices, depth, quadrants, parent })
       const child = parts[0]
-      return build(child.v, { x: child.x, y: child.y, side: half }, depth + 1, skipped + 1)
+      return build(child.v, { x: child.x, y: child.y, side: half }, depth + 1, skipped + 1, parent)
     }
-    return {
-      indices,
-      box,
-      depth,
-      skipped,
-      children: parts.map((c) => build(c.v, { x: c.x, y: c.y, side: half }, depth + 1, 0)),
-    }
+    record?.({ box, indices, depth, quadrants, parent, kept: node })
+    node.children = parts.map((c) => build(c.v, { x: c.x, y: c.y, side: half }, depth + 1, 0, node))
+    return node
   }
   return build(
     points.map((_, i) => i),
@@ -105,4 +109,22 @@ export function boxDistance(p: Point, b: Box): number {
     Math.max(0, b.x - p.x, p.x - b.x - b.side),
     Math.max(0, b.y - p.y, p.y - b.y - b.side),
   )
+}
+
+export const cellId = (node: Node) => [node.depth, node.box.x, node.box.y, node.box.side].join('/')
+
+export function cellStructure(root: Node, shown?: Set<Node>) {
+  function collect(node: Node): { id: string; label: string; children: string[] }[] {
+    const children = node.children.filter((child) => !shown || shown.has(child))
+    const names = node.indices.map(label).join(' ')
+    return [
+      {
+        id: cellId(node),
+        label: node.indices.length > 5 ? node.indices.length + ' sites' : names,
+        children: children.map(cellId),
+      },
+      ...children.flatMap(collect),
+    ]
+  }
+  return !shown || shown.has(root) ? collect(root) : []
 }

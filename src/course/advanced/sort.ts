@@ -1,5 +1,5 @@
 import type { Frame, Mark } from '../types'
-import { f, point, text, type Case } from './draw.ts'
+import { point, text, type Case } from './draw.ts'
 
 type Decision = { bucket: number } | { split: number; left: Decision; right: Decision }
 const bucketOf = (x: number, thresholds: number[]) => thresholds.filter((t) => x >= t).length
@@ -86,6 +86,15 @@ export function traceSorting(level: Case, instance = 1): Frame[] {
   const n = level === 'simple' ? 4 : 8
   const { thresholds, weights, trees, pooled } = train(n)
   const input = drawInstance(n, generator(97 + instance * 104729))
+  const ranksPerBucket = pooled.length / n
+  const boundaryRanks = thresholds.map((_, i) => (i + 1) * ranksPerBucket)
+  const visibleValues = new Set([...input, ...thresholds])
+  // A shared precision keeps every distinct visible value in the correct order.
+  let decimals = 2
+  while (new Set([...visibleValues].map((value) => value.toFixed(decimals))).size < visibleValues.size) {
+    decimals++
+  }
+  const display = (value: number) => value.toFixed(decimals)
   const result = distribute(input, thresholds, trees),
     frames: Frame[] = []
   const col = 520 / (n + 1),
@@ -103,27 +112,45 @@ export function traceSorting(level: Case, instance = 1): Frame[] {
     text(left + i * col + 5, 75, bucketLabel(i)),
   )
   const limits = thresholds.map((x, i) =>
-    text(left + (i + 1) * col - 8, 269, f(Math.round(x * 10) / 10), 'muted'),
+    text(left + (i + 1) * col - 8, 269, display(x), 'muted'),
   )
   const base = [...grid, ...headings, ...limits]
+  const decisionId = (i: number, d: Decision) => i + ('split' in d ? '/compare/' + d.split : '/bucket/' + d.bucket)
+  function decisionNodes(i: number, d: Decision): { id: string; label: string; children: string[] }[] {
+    if ('bucket' in d) return [{ id: decisionId(i, d), label: bucketLabel(d.bucket), children: [] }]
+    return [
+      { id: decisionId(i, d), label: 'x < ' + display(thresholds[d.split - 1]) + '?', children: [decisionId(i, d.left), decisionId(i, d.right)] },
+      ...decisionNodes(i, d.left),
+      ...decisionNodes(i, d.right),
+    ]
+  }
+  const structures = trees.map((tree, i) => ({
+    title: 'Learned decision tree for input ' + (i + 1),
+    nodes: decisionNodes(i, tree),
+  }))
   frames.push({
     line: 0,
     key: true,
     marks: [
       ...base,
-      ...pooled.map((x, i) =>
-        point({ x: left + (520 * x) / 100, y: 34 - (i % 2) * 5 }, '', 'accent'),
-      ),
+      text(left, 20, 'Sorted training values by rank'),
+      ...pooled.flatMap((_, i) => {
+        const rank = i + 1
+        const x = left + (rank / ranksPerBucket) * col
+        const selected = rank % ranksPerBucket === 0
+        return [
+          point({ x, y: 51 }, '', selected ? 'accent' : 'ink'),
+          ...(selected ? [text(x - 4, 40, String(rank), 'accent')] : []),
+        ]
+      }),
     ],
     message:
-      'Pool ' +
-      pooled.length +
-      ' training values, sort them, and take every ' +
-      Math.ceil(Math.log(n)) +
-      'th value as an interval boundary.',
+      'Sort the ' + pooled.length + ' pooled training values. Use the last value in each group of ' + ranksPerBucket + ' as a boundary. ' +
+      'The bright dots show those ranks, and the bucket diagram below shows their values. A value equal to a boundary goes into the bucket on its right.',
     values: [
-      ['Buckets', String(n + 1)],
-      ['Training batch 1', Math.ceil(Math.log(n)) + ' instances'],
+      ['Training batch 1', ranksPerBucket + ' instances'],
+      ['Boundary ranks', boundaryRanks.join(' · ')],
+      ['Boundaries (exact)', thresholds.map(String).join(' · ')],
     ],
   })
   const placed: Mark[] = [],
@@ -141,8 +168,11 @@ export function traceSorting(level: Case, instance = 1): Frame[] {
       line: 1,
       key: i === 0,
       marks: [...base, ...bars, text(42, 36, 'Smoothed training counts for input ' + (i + 1))],
-      message:
-        'The second batch trains a different search tree for each input coordinate. Each bucket starts with one unit of weight.',
+      structure: {
+        ...structures[i], focus: [decisionId(i, trees[i])],
+        caption: 'Each bar is the number of training hits for that bucket plus one. The tree uses these weights to minimize weighted comparisons while keeping the buckets in order.',
+      },
+      message: 'Train input position ' + (i + 1) + ' using its bucket counts. The highlighted node shows the first comparison.',
       values: [
         ['Input position', String(i + 1)],
         ['Weights', weights[i].join(' · ')],
@@ -150,40 +180,53 @@ export function traceSorting(level: Case, instance = 1): Frame[] {
     })
   })
   input.forEach((x, i) => {
+    let current = trees[i]
     for (const visit of result.decisions[i]) {
       const boundary = thresholds[visit.split - 1],
         axis = left + visit.split * col
+      if (!('split' in current)) throw new Error('The comparison trace reached a leaf early.')
+      const next = visit.right ? current.right : current.left
       frames.push({
         line: 2,
+        structure: {
+          ...structures[i], focus: [decisionId(i, current), decisionId(i, next)],
+          caption: 'The highlighted comparison leads to the highlighted child. Take the left branch for yes and the right branch for no.',
+        },
         marks: [
           ...base,
           ...placed,
           { kind: 'line', x: axis, y: 80, x2: axis, y2: 247, tone: 'accent' },
-          text(40, 36, 'Input ' + (i + 1) + '   ' + f(x), 'accent'),
+          text(40, 36, 'Input ' + (i + 1) + '   ' + display(x), 'accent'),
         ],
         message:
-          f(x) +
+          display(x) +
           (visit.right ? ' ≥ ' : ' < ') +
-          f(boundary) +
+          display(boundary) +
           '. Follow the ' +
           (visit.right ? 'right' : 'left') +
-          ' child in this coordinate’s learned tree.',
+          ' branch. The bright line marks the boundary between the two groups of buckets.',
         values: [
           ['Input position', String(i + 1)],
-          ['Compared with', f(boundary)],
+          ['Compared with', display(boundary)],
         ],
       })
+      current = next
     }
-    const bucket = bucketOf(x, thresholds),
+    if ('split' in current) throw new Error('The comparison trace ended before reaching a leaf.')
+    const bucket = current.bucket,
       row = counts[bucket]++
-    placed.push(text(left + bucket * col + 5, 111 + 18 * row, f(Math.round(x * 10) / 10), 'active'))
+    placed.push(text(left + bucket * col + 5, 111 + 18 * row, display(x), 'active'))
     frames.push({
       line: 3,
       key: true,
+      structure: {
+        ...structures[i], focus: [decisionId(i, current)],
+        caption: 'The highlighted leaf names the bucket where this value is placed.',
+      },
       marks: [...base, ...placed],
       message:
         'Place ' +
-        f(x) +
+        display(x) +
         ' into ' +
         bucketLabel(bucket) +
         '. Values within each bucket still follow arrival order.',
@@ -196,15 +239,15 @@ export function traceSorting(level: Case, instance = 1): Frame[] {
   const final: Mark[] = result.buckets.flatMap((b, j) =>
     [...b]
       .sort((a, b) => a - b)
-      .map((v, k) => text(left + j * col + 5, 111 + 18 * k, f(Math.round(v * 10) / 10), 'active')),
+      .map((v, k) => text(left + j * col + 5, 111 + 18 * k, display(v), 'active')),
   )
   frames.push({
     line: 4,
     key: true,
     marks: [...base, ...final, text(40, 37, 'Read sorted buckets from left to right')],
-    message: 'Sort each occupied interval internally and concatenate in interval order.',
+    message: 'Sort the values within each bucket, then read the columns left to right to recover the full sorted input.',
     values: [
-      ['Sorted output', result.sorted.map((x) => f(Math.round(x * 10) / 10)).join('  ·  ')],
+      ['Sorted output', result.sorted.map((x) => display(x)).join('  ·  ')],
       ['Search comparisons', String(result.decisions.flat().length)],
     ],
   })

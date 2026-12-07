@@ -69,6 +69,22 @@ test('ANN bounds every answer, including exact queries and a challenge with an a
   assert.ok(approximate(ps, query, 0.05).distance < approximate(ps, query, 0.8).distance)
 })
 
+test('printed ANN distances support the displayed stopping decision', () => {
+  for (let percent = 10; percent <= 100; percent += 5) {
+    const frames = traceANN('challenge', percent / 100).filter((frame) => frame.line === 2)
+    assert.ok(frames.length > 0)
+    for (const frame of frames) {
+      const displayed = (prefix: string) => {
+        const label = frame.marks.find((mark) => mark.label?.startsWith(prefix))!.label!
+        const value = label.slice(prefix.length).trim()
+        return value === '∞' ? Infinity : Number(value)
+      }
+      const withinBound = displayed('D   ') <= displayed('(1 + ε)R   ')
+      assert.equal(Object.fromEntries(frame.values!)['D ≤ (1 + ε)R'], withinBound ? 'Yes' : 'No')
+    }
+  }
+})
+
 test('WSPD covers every unordered pair exactly once and actually separates its clusters', () => {
   for (const level of cases)
     for (const c of [1, 2, 5]) {
