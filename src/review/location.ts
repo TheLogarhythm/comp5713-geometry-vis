@@ -4,11 +4,11 @@ export const location: Record<number, WorkedSolution> = {
   10: {
     problem:
       'Store a convex n-vertex polygon so that both tangents from an exterior query point x can be found in O(log n) time using a hierarchy.',
-    idea: 'A tangent is an extreme viewing direction from x. Halve the polygon repeatedly, then refine its two angular extremes using only their immediate neighbors.',
+    idea: 'Look from the query point x toward the polygon. The first and last rays that hit it are the two tangents. Find these rays on a small polygon, then restore the omitted vertices a level at a time.',
     steps: [
-      'Remove redundant vertices inside straight boundary edges. Number the cyclic list v₀,…,vₘ₋₁ from a chosen start and retain all even-indexed vertices, beginning with v₀. This keeps ⌈m/2⌉ vertices and skips at most one vertex across the wrap. Stop with three or four vertices. Link each coarse edge to the zero or one omitted vertex on its finer boundary arc.',
-      'For a query x, find the clockwise and counterclockwise extreme rays through the coarsest vertices. Since x lies outside P, strict separation places every ray to P within an open half-plane. Thus orient(x,a,b)>0 means the ray to b is counterclockwise from the ray to a in that interval.',
-      'Refine one level at a time. For each extreme, compare its current contact(s) with the omitted vertices on the two incident coarse edges. Retain the finest extreme direction and all contacts tied on that ray. At most two contacts are possible after straight edges have been simplified. Return the two supporting lines through x.',
+      'Remove intermediate vertices on straight sides. Number the remaining vertices in cyclic order and keep vertices 0,2,4,…, including the last one if its index is even. Link every edge of the smaller polygon to the vertex skipped along that side, if there is one. Repeat until at most four vertices remain.',
+      'Find the two extreme ray directions from x on the smallest polygon by direct comparison. Because x is exterior, a line strictly separates x from the polygon. All rays to its vertices therefore lie in one open half-plane, where the sign of orient(x,a,b) tells which of two rays is farther counterclockwise.',
+      'To refine one tangent, compare its contact with the skipped vertices on the two adjoining coarse edges. If the tangent follows a whole coarse edge, keep both contact vertices and inspect all their adjoining edges. Repeat for the other tangent and continue until the original vertices have been restored.',
     ],
     pseudocode: `build(V):
   while size(V) > 4:
@@ -24,23 +24,23 @@ tangents(x):
       replace contacts by the matching angular extreme of candidates
   return the lines through x and the final contacts`,
     proof: [
-      'Between the two tangent rays, a ray from x intersects a convex polygon in one interval. Its near and far endpoints traverse the two boundary chains monotonically in angle. The angular sequence around the boundary therefore has a single maximum region and a single minimum region.',
-      'The finer maximum lies between two consecutive coarse vertices, unless it already survives. Along the two monotone chains, the first surviving vertices on either side of the finer maximum bracket it. One of those vertices attains the coarse maximum. Its incident edges therefore expose the finer contact. The same argument applies to the minimum. A tie along a supporting edge gives one tangent line through both endpoints.',
+      'Between the extreme rays, every ray from x cuts the polygon in one interval. As the ray turns, its near and far endpoints run along two boundary chains. Along each chain the vertices occur in viewing-angle order.',
+      'Suppose a finer extreme vertex was skipped. The first retained vertices on either side of it are its neighbors. Every retained vertex farther down either chain has a viewing angle no more extreme than the neighbor on that chain. Thus at least one neighbor is a coarse contact, and inspecting its adjoining edges reaches the skipped vertex. A tie along a side gives two contacts on the same supporting line.',
     ],
     complexity:
-      'The level sizes form a geometric series, giving O(n) construction time and space for vertices supplied in boundary order. At most a constant number of orientations are tested in each of O(log n) levels, giving worst-case O(log n) query time.',
+      'Starting with vertices in cyclic order, the level sizes n, ⌈n/2⌉, … sum to O(n). Construction takes O(n) time and space. Each query compares a constant number of rays per level and returns both tangent lines in O(log n) time.',
     example:
       'For the square with corners (0,0), (2,0), (2,2), (0,2), the rays from (4,1) touch (2,0) and (2,2). Moving x to (4,0) makes the bottom tangent coincide with a polygon edge.',
   },
   11: {
     problem:
       'Triangulate a straight-line planar subdivision with n vertices in O(n log n) time, retaining every original edge.',
-    idea: 'Build one vertical decomposition of the entire embedded graph. A diagonal across each trapezoid partitions every face into monotone pieces, even when a face has holes or several boundary components.',
+    idea: 'Use vertical walls to break up a complicated face, including a face with a hole. The walls tell us which original vertices we can join to make monotone polygons. Every one of those polygons can then be triangulated in linear time.',
     steps: [
-      'Enclose the subdivision in a triangle, as in Kirkpatrick’s construction. If the output is required only within the input convex hull, add its boundary edges instead. Choose a sweep direction giving distinct vertex projections. Use the subdivision’s elementary edges between successive vertices, and include isolated vertices as sweep events.',
-      'Use the deterministic sweep in Review 13 to build the vertical decomposition. Record the original vertex that generates each left or right wall, including a vertex where a wall has zero length. Each cell belongs to a single original face.',
-      'In each positive-area trapezoid, join the generating vertices of its left and right walls. Keep this segment when it is a new diagonal, and suppress duplicate edges. Drop the temporary vertical walls and their hit points. Walk the remaining faces by their half-edges.',
-      'Triangulate each x-monotone piece by the linear two-chain stack algorithm. Process vertices from left to right. At a chain switch connect to the visible stack vertices and reset the stack. On the same chain pop while the diagonal stays inside. Close the fan at the rightmost vertex. For a straight boundary run, triangulate with its extreme vertices and restore one omitted boundary run at a time, joining its vertices to the opposite corner of the triangle currently incident to that side. Assign the resulting triangles the original face label.',
+      'Enclose the subdivision in a triangle to give the outer face a finite boundary. Choose a sweep direction with distinct vertex projections. Use the sweep in Review 13 to build the vertical decomposition, including isolated input vertices as events. Treat the segments between successive input vertices as the original edges.',
+      'In each trapezoid, find the vertices that generated its left and right walls. When a side narrows to a corner, that vertex is its generator. Join the two generators inside the cell. Keep each new diagonal once, then remove the temporary walls and their hit points.',
+      'Walk the resulting monotone polygons. For each, merge its upper and lower chains into left-to-right order and keep the exposed vertices on a stack. On a chain switch, join the new vertex to the vertices across from it and restart with the previous and current vertices. On the same chain, pop vertices while the next diagonal lies inside. Finish the last fan at the rightmost vertex.',
+      'Keep the original face label on each triangle. If a piece has a straight run of boundary vertices, triangulate it first with the two extreme vertices of the run. Restore the intervening vertices by joining them to the opposite corner of the triangle currently on that side. Repeat for each simplified side.',
     ],
     pseudocode: `G ← subdivision edges and bounding frame
 T ← verticalDecomposition(G)
@@ -51,38 +51,38 @@ for each bounded piece F in G:
   triangulateMonotone(F)
   retain the original face label on its triangles`,
     proof: [
-      'Each inserted chord lies in the closure of its trapezoid, so its interior crosses no original edge or chord of another cell. It joins original vertices. The ray-hit points on original edges are temporary.',
-      'To see why the pieces are monotone, fix one side of an original edge e and scan along e. The portions between e and the chords of its incident trapezoids fit together at consecutive wall generators. They form the region bounded by e and an x-monotone chain from one end of e to the other. Empty portions add no face. These regions tile the frame. The argument treats each side of every edge separately and applies to holes, disconnected components and bridges.',
-      'The sweep produces O(n) cells because each vertex starts at most two walls and a planar straight-line graph has O(n) edges. The resulting monotone pieces have O(n) total boundary occurrences. Each stack vertex is pushed and popped O(1) times.',
+      'A segment between two wall generators stays in their trapezoid. It can coincide with an existing side, but its interior cannot cross an original edge or a diagonal from a different cell.',
+      'Follow one side of an original edge e from its left end to its right. The diagonals in the successive cells incident to e meet at the vertices generating their shared walls. Together they give an x-monotone chain. The region between the chain and e is therefore monotone. Doing this on both sides of every edge covers the frame, including the portions around holes and disconnected components.',
+      'The subdivision has O(n) edges by planarity, and each vertex starts at most two walls. The resulting pieces have O(n) boundary occurrences in all. A stack vertex is pushed and popped only a constant number of times.',
     ],
     complexity:
-      'The decomposition takes deterministic O(n log n) time. The remaining work and total space are O(n) with half-edge links. No new interior vertex remains. The three frame vertices bound the finite portion of the unbounded face.',
+      'The vertical decomposition costs O(n log n) time. Walking and triangulating the pieces takes another O(n), with O(n) total space. Only the three frame vertices are added to the final vertex set.',
   },
   12: {
     problem:
       'On a nonempty array, recursively remove a uniformly chosen entry x and find the maximum of the remainder. Compare x with that maximum. Only if x is strictly larger, compare it again with every remaining entry. Find the expected number of comparisons.',
-    idea: 'A call of size m always spends one comparison after its recursive call. The m−1 extra comparisons occur only when x is the unique maximum.',
-    pseudocode: `T(1) = 0
-T(m) = T(m−1) + 1 + (m−1)/m        // distinct keys
-T(n) = Σ from m=2 to n of (2−1/m)`,
+    idea: 'At size m, the algorithm always compares the removed value x with the maximum of the other m−1 entries. It pays for the extra scan only when x is strictly larger than all of them.',
+    pseudocode: `E₁ = 0
+Eₘ = Eₘ₋₁ + 1 + (m−1)/m      for m ≥ 2, distinct entries
+Eₙ = (2−1/2) + (2−1/3) + ⋯ + (2−1/n)`,
     proof: [
-      'For distinct keys, every m-element subproblem has one maximum. Choosing it has probability 1/m, so the expected extra work at that size is (m−1)/m. Summing gives T(n)=2n−1−Hₙ, where Hₙ=1+1/2+⋯+1/n.',
-      'With repeated keys, the remaining m entries form a uniformly random m-subset of the labeled entries. Conditional on that subset, the costly branch has probability 1/m if its maximum is unique, and zero otherwise. For any multiset the exact expectation is n−1 + Σₘ ((m−1)/m) Pr[the m-subset has a unique maximum], summed from m=2 to n. The distinct-key value is an upper bound. An all-equal array uses exactly n−1 comparisons.',
+      'With distinct entries, each subproblem of size m has one maximum. It is chosen with probability 1/m. The scan costs m−1 comparisons when it occurs, so this level contributes 1+(m−1)/m = 2−1/m comparisons on average. Summing from m=2 through n gives Eₙ=2n−1−Hₙ, where Hₙ=1+1/2+⋯+1/n.',
+      'With ties, the m entries left at this stage form a uniformly random m-element subset of the labeled input. Let Uₘ be the event that this subset has a unique maximum. Given a unique maximum its removal has probability 1/m. Given a tie for largest, the extra scan cannot occur. The exact expectation is n−1 + Σₘ₌₂ⁿ ((m−1)/m) Pr(Uₘ).',
     ],
     complexity:
-      'For every input the expectation is Θ(n). The exact distinct-key result counts the separate x ≤ x′ test as well as all m−1 comparisons prescribed in the expensive branch.',
+      'Every input needs at least the n−1 comparisons with the recursive maxima. Distinct entries attain the upper bound of 2n−1−Hₙ, so the expected number is Θ(n) for every input. Equal entries throughout use exactly n−1 comparisons.',
     example:
       'With two distinct entries, removing the smaller takes one comparison and removing the larger takes two. Their mean is 3/2.',
   },
   13: {
     problem:
       'Construct the trapezoidal map of n non-crossing line segments in deterministic O(n log n) time.',
-    idea: 'Sweep through the endpoint columns. The active segments immediately above and below a vertex are the blockers for its two vertical extensions.',
+    idea: 'Stand on an endpoint and look straight up and down. The first segment or frame edge in each direction stops that vertical wall. A sweep keeps the segments in height order so these neighbors are quick to find.',
     steps: [
-      'Clip the map to a bounding rectangle. Sort endpoint events by x. Keep the segments that span the current column in a balanced tree ordered by height. Straight segments with disjoint interiors keep their relative order between endpoint events.',
-      'At a vertex, remove segments ending there, then find the first strict predecessor and successor of the vertex height among the spanning segments. Draw its two walls to these blockers or the box. Insert the segments beginning there in their order immediately to the right.',
-      'To preserve literal vertical walls with tied x values, process the entire column together. Remove its ending segments before querying any vertex. Also compare the nearest vertex above and below in that column with the tree hits. Scan the vertical input intervals together with the ordered column vertices. Split a vertical segment at every vertex lying on it and suppress any ray direction already covered by that segment. Merge coincident wall pieces, then insert all starting nonvertical segments.',
-      'For a full subdivision, record each wall hit on its supporting segment. At a T-junction also record the wall origin v as a split point on the spanning segment at y(v), even though the ray searches look strictly above and below v. Sort the split points along each original segment, split its half-edges there, and link the walls and edge fragments around their endpoints.',
+      'Put the segments inside a rectangle and sort their endpoint columns by x. Keep a balanced tree of nonvertical segments crossing the sweep line, ordered by height there. At a column remove the segments ending there before looking for blockers.',
+      'For each endpoint, find the closest spanning segment strictly above it and the closest strictly below. Use the box if there is no segment in that direction. For several vertices in one column, sort them by height and also consider the next vertex in each direction. The nearer of the tree hit and column hit stops the wall.',
+      'Split vertical input edges at vertices on them. At a vertex on such an edge, omit the extension in any direction already covered by that edge. Keep a wall between two column vertices only once. After all queries in the column, insert the starting nonvertical segments in their order just to the right.',
+      'Record wall hits on the edges they reach. If an endpoint lies on a spanning edge, also record that endpoint as a split point on the edge. Sort each edge’s split points along it and link the edge fragments and walls around each vertex.',
     ],
     pseudocode: `status ← empty height-ordered tree
 for each endpoint column x, from left to right:
@@ -96,20 +96,22 @@ for each endpoint column x, from left to right:
   insert nonvertical segments starting at x in right-hand order
 split and link the resulting edges`,
     proof: [
-      'Every nonvertical segment meeting the open vertical ray either spans the column or has an endpoint in it. Column vertices also account for the first encounter with a vertical segment. Taking the nearest eligible hit therefore gives exactly the defining wall. Non-crossing segments need no order-swap events.',
-      'There are at most two walls per distinct endpoint. Their endpoints and the original graph consequently have linear total size. Sorting all endpoint columns and all split-point lists costs O(n log n) altogether.',
+      'Between endpoint columns, two active segments cannot exchange vertical order without a crossing. At a column, a possible blocker either spans the column or meets it at an endpoint. For a vertical input edge, its nearest endpoint gives the first encounter from outside that edge. The height search and the adjacent column vertices therefore account for the first obstruction in each open direction.',
+      'Each distinct endpoint creates at most two extensions. Splitting an edge at a wall hit adds one vertex, so the map and its lists have O(n) total size.',
     ],
     complexity:
-      'O(n log n) worst-case time and O(n) space. The tree performs O(n) logarithmic updates and queries.',
+      'Sorting endpoint columns and all split points takes O(n log n) altogether. Each segment enters and leaves the tree once, and each endpoint needs a constant number of O(log n) searches. Total time is O(n log n) in the worst case, with O(n) space.',
+    example:
+      'Suppose the current vertex is at (2,1), a spanning segment crosses the column at y=4 and another endpoint lies at (2,3). The upward wall stops at (2,3). Processing the whole column together finds that nearer obstruction.',
   },
   14: {
     problem:
       'Extend the trapezoidal map to crossing segments by drawing vertical extensions at every intersection. Prove that randomized incremental insertion constructs it in expected O(n log n+k) time for k intersections.',
-    idea: 'Use a history DAG to find the start of each segment and a half-edge structure to follow it. Charge every boundary scan to a feature destroyed by the insertion.',
+    idea: 'Insert the segments in random order. Find the left endpoint of the next segment in the history of the map, then walk along it to discover its crossings. Count the searches separately from the work of replacing the cells it cuts.',
     steps: [
-      'Assume proper crossings, no three segments through one point, distinct event x-coordinates, no overlaps and a bounding box. Then k counts both crossing pairs and distinct crossings. Shuffle the n original segments uniformly. Maintain the trapezoids and their full boundary half-edges, including vertices where walls on the opposite side of a segment end.',
-      'Locate the new segment’s left endpoint in the history DAG. Trace to the right. For each intersected trapezoid, scan its half-edge boundary to find the exit and cross the twin into the next face. Crossing an old segment this way discovers an intersection in order along the new segment.',
-      'Split the visited cells along the segment. Extend walls from its endpoints and the new crossings to their first blockers inside the affected cells. Shorten old walls cut by the segment and merge pieces across obsolete extensions. Link each retired cell to the merged successors covering it. A segment cuts a convex old cell in one interval, giving at most four local pieces before merging.',
+      'Assume proper crossings, no triple crossings or overlapping segments, distinct event x-coordinates and a fixed enclosing box. Then k counts both crossing pairs and crossing points. Keep the current cells with their directed boundary edges. Each directed edge has a twin on the other side.',
+      'Locate the new segment’s left endpoint by following the history DAG from the box to its current cell. Walk along the segment. Scan each cell boundary to find the exit and use its twin to enter the next cell. Exiting across an old segment discovers a crossing.',
+      'Cut the visited cells along the new segment. Extend vertical walls from its endpoints and crossings to the first blockers. Trim old walls where they hit the new segment and merge pieces where a wall has disappeared. Link each replaced cell to the new cells covering it. A straight segment cuts a convex cell in one interval, with only constantly many local pieces.',
     ],
     pseudocode: `T ← bounding box; H ← its history leaf
 for s in a uniform random permutation:
@@ -118,12 +120,13 @@ for s in a uniform random permutation:
   split affected cells at s, its endpoints and its crossings
   trim and merge obsolete walls; link retired cells to successors`,
     proof: [
-      'Endpoint location. Condition on the identity of the next segment and the set inserted so far. Their earlier order is still uniform. For its fixed left endpoint, the DAG path changes only when its containing cell changes. The top, bottom and at most one additional generator per vertical side define a cell, using at most four segments. At a crossing-generated wall one crossing segment already bounds the cell. In a random j-segment prefix, backwards deletion changes this cell with probability at most 4/j. Constant fan-out makes the expected search cost O(1+Σⱼ 4/j)=O(log n) per insertion.',
-      'Boundary scans. A trapezoid’s geometrically straight top or bottom can consist of many half-edges. Count one configuration for each cell and one for each cell paired with an incident vertical extension ending on its top or bottom. The latter adds at most two generators, giving at most six in total. The number of such records for a cell pays for scanning its boundary. All those old records disappear when the new segment cuts that cell. Splitting and merging need only a constant number of passes over these same boundaries.',
-      'Random-sample charge. Let Kᵣ be the number of crossings among r sampled segments. Each crossing requires both of its segments, so E[Kᵣ]=k r(r−1)/(n(n−1)). Each endpoint or crossing starts at most two extensions. The DCEL and the cell-extension records together have O(1+r+Kᵣ) size. Condition on the r-element set. A record could be newly present only if the last segment is one of its at most six generators. Consequently the expected number born at step r is O((1+r+E[Kᵣ])/r). Every retired record was born once. Summing over r bounds all boundary scans and updates by O(n+k).',
+      'For a starting search, fix a future endpoint q and the set of j segments already inserted. Consider running the last insertion backwards. The cell containing q is determined by its top, its bottom and the segments generating its two walls. Even a wall from a crossing needs only two generators. Removing any other segment leaves this cell in place. The last insertion is uniform among the j segments, so the probability of a change is O(1/j). Following one change costs constant time. Summing over j gives O(log n) expected time per endpoint.',
+      'A cell may have many boundary edges along a straight side because vertical walls can end on that side from the neighboring cells. Count a record for each cell and another for each such wall ending on it. These records pay for scanning its entire boundary. When an insertion cuts the cell it retires the old records. Local cuts and joins take a constant number of passes over the records touched or created.',
+      'At size r, let Kᵣ count the crossings present. A crossing is present just when both its segments are in the sample, so E[Kᵣ]=k r(r−1)/(n(n−1)) for n≥2. Since an endpoint or crossing starts at most two walls, the size-r map has O(1+r+Kᵣ) records. Each record depends on only constantly many segments defining its cell and its wall. Given the unordered sample, a present record could be new only if the last segment was one of those generators. Its chance of being new is O(1/r).',
+      'Sum O((1+r+E[Kᵣ])/r) over the insertions. The constant contribution per insertion sums to O(n), and the crossing contribution sums to O(k). Every retired record was created earlier, so O(n+k) expected work pays for both creation and retirement, including the scans of long boundaries.',
     ],
     complexity:
-      'The n endpoint searches cost expected O(n log n). The scans, splits and merges add expected O(n+k), for expected O(n log n+k) total time. The final map has O(n+k) size.',
+      'The n starting searches cost O(n log n) in expectation. The walks and repairs cost O(n+k) in expectation, giving O(n log n+k) expected time overall. The finished map has O(n+k) size.',
     references: [
       {
         label:
@@ -139,49 +142,49 @@ for s in a uniform random permutation:
   15: {
     problem:
       'Bound the number of cells, edges and vertices of the Voronoi diagram of n planar point sites.',
-    idea: 'There is one convex cell per distinct site. Count the edges and vertices by adding one vertex at infinity and applying Euler’s formula.',
+    idea: 'Each distinct site has a convex Voronoi cell. To count the remaining features, close the unbounded edges with a single vertex at infinity. Euler’s formula then relates the three counts.',
     proof: [
-      'Suppose n≥3 and the sites are noncollinear. Identify all unbounded ends of Voronoi edges with a single point at infinity. The resulting connected graph is embedded on the sphere, with n faces. Let v denote its finite Voronoi vertices and e its edges. Euler gives (v+1)−e+n=2, hence e=v+n−1.',
-      'Each finite vertex has degree at least three because its centered empty circle meets at least three nearest sites. The vertex at infinity has degree at least three, one incident end for each outer hull direction. Thus 2e≥3(v+1), giving v≤2n−5 and e≤3n−6.',
-      'If no four sites are cocircular and no three are collinear, finite vertices have degree three and infinity has degree h, the number of hull vertices. Solving 2e=3v+h gives v=2n−2−h and e=3n−3−h. Cocircularities can merge vertices. For n collinear distinct sites there are n−1 parallel bisectors, no finite vertices, and n cells. Coincident sites can share a cell after deduplication.',
+      'Take n≥3 noncollinear sites. After adding the point at infinity, the diagram is a connected graph on a sphere with n faces. Write v for the number of finite vertices and e for the number of edges. Euler’s formula gives (v+1)−e+n=2, so e=v+n−1.',
+      'At least three nearest sites tie at any finite vertex, giving degree at least three. The convex hull has at least three sides, each giving an unbounded direction in the diagram, so infinity also has degree at least three. Counting both ends of every edge gives 2e ≥ 3(v+1). Substitute e=v+n−1 to obtain v ≤ 2n−5 and e ≤ 3n−6.',
+      'In general position, every finite vertex has degree three. If the hull has h vertices, precisely h edge ends reach infinity. Now 2e=3v+h gives the exact counts v=2n−2−h and e=3n−3−h. For n collinear distinct sites, the boundaries are the n−1 parallel bisectors of consecutive sites, with no finite vertices. Coincident inputs can share one site label list and cell.',
     ],
     complexity:
-      'The total diagram size is Θ(n) for n distinct sites, since the n cells already supply a linear lower bound.',
+      'The bounds give O(n) total features, and the n cells give the matching lower bound. The diagram therefore has Θ(n) size for distinct sites.',
     example:
       'Three noncollinear sites have one finite vertex and three unbounded edges. Four corners of a square also have one finite vertex, now incident to four rays.',
   },
   16: {
     problem:
       'Two triangles pqr and pqs share a strictly Delaunay-illegal diagonal pq. Prove that immediately after replacing it by rs, the new diagonal is locally legal.',
-    idea: 'Compare the two sums of opposite angles in the convex quadrilateral p,r,q,s. They add to 2π.',
+    idea: 'Label the quadrilateral p,r,q,s in boundary order. The test for the diagonal pq uses the angles at r and s. After the flip, the test for rs uses the other two angles of that same quadrilateral.',
     proof: [
-      'The inscribed-angle test for pq says that s lies strictly inside the circumcircle of pqr exactly when ∠prq + ∠psq > π. This is the condition for a strict Delaunay-improving flip.',
-      'After the flip, the opposite angles for rs are ∠rps and ∠rqs. Their sum is 2π − (∠prq + ∠psq) < π. Thus q lies outside the circumcircle of prs and the reverse flip fails the strict test. For a cocircular quadrilateral both sums equal π, so neither direction gives a strict improvement.',
+      'Since pq is strictly illegal, s is inside the circumcircle through p,r,q. By the inscribed-angle theorem this says ∠prq + ∠psq > 180°. These are the angles subtended by pq from opposite sides.',
+      'The four interior angles of the convex quadrilateral add to 360°. Therefore the angles opposite the new diagonal satisfy ∠rps + ∠rqs = 360° − (∠prq + ∠psq) < 180°. The new edge rs is locally legal. If all four points lie on the circle, both sums are exactly 180° and either diagonal is legal.',
     ],
     example:
-      'Take p=(0,0), r=(2,0), q=(2,2), s=(0,1). The circle of p,r,q has center (1,1) and squared radius 2. The squared distance to s is 1, so pq flips. The circle of p,r,s has center (1,1/2) and squared radius 5/4. Its squared distance to q is 13/4, so rs stays.',
+      'Take p=(0,0), r=(2,0), q=(2,2) and s=(0,1). The circle through p,r,q has center (1,1) and squared radius 2. The squared distance from s to its center is 1, which triggers the flip. For p,r,s the new center is (1,1/2) and the squared radius is 5/4. The squared distance from q is 13/4, so q lies outside.',
   },
   17: {
     problem:
       'Prove that a Delaunay triangulation maximizes the smallest triangle angle among all triangulations of the same planar point set.',
-    idea: 'Start from any triangulation and remove its illegal edges. Each strict flip increases the minimum among the six local angles, so the smallest angle anywhere can never decrease.',
+    idea: 'Start with any triangulation and flip a strictly illegal edge. Only two triangles change. Compare their six old angles with the six new angles, then follow the flips to a Delaunay triangulation.',
     proof: [
-      'Write A,B,C,D in convex cyclic order and suppose AC is illegal. D lies inside the circle ABC and B inside the circle ACD. For points on the same side of a fixed chord, moving from its circle arc into the disk increases the angle subtended by that chord. This follows from the inscribed-angle theorem and the external-angle theorem.',
-      'Compare the new angles to old angles that subtend the same boundary chord. For chord AB, ∠ADB>∠ACB. For BC, ∠BDC>∠BAC. For CD, ∠CBD>∠CAD. For DA, ∠ABD>∠ACD. The two other new angles, ∠DAB and ∠BCD, each combine two old positive angles at the same vertex. Thus every new angle exceeds the smaller of the two old triangles’ minimum angles.',
-      'Other triangles keep their angles. By the lifting argument, a strict flip lowers the lifted triangulated surface, so a removed edge cannot return. Once the flips stop, every interior edge is locally legal, and the projected lower hull is Delaunay. Its minimum angle is at least that of the arbitrary starting triangulation.',
-      'When several sites lie on one empty circle, the Delaunay subdivision has a convex polygonal face. Its triangulations are connected by flips within that polygon, for example by turning each into a fan from one fixed vertex. A cocircular flip satisfies the weak angle inequalities in both directions, preserving the local minimum. All Delaunay refinements therefore attain the same optimum.',
+      'Let A,B,C,D be the quadrilateral in boundary order, with illegal diagonal AC. Let m be the smallest angle of triangles ABC and ACD. D lies inside the circle ABC, on the same side of chord AB as C. The inscribed-angle theorem then gives ∠ADB > ∠ACB. Both angles see the same chord, and the angle from the interior point is larger.',
+      'Applying this argument to BC gives ∠BDC > ∠BAC. The illegal-edge test also puts B inside circle ACD. Applying the chord comparison to CD and DA gives ∠CBD > ∠CAD and ∠ABD > ∠ACD. Each remaining new angle, ∠DAB or ∠BCD, is the sum of two positive old angles. Thus every new angle exceeds m.',
+      'A flip can only increase or preserve the global minimum, because every triangle outside this quadrilateral keeps its angles. To see why the flips end, lift (x,y) to (x,y,x²+y²). Each strict flip lowers the lifted surface over the quadrilateral. There are finitely many triangulations, so this process stops. At that point all interior edges are locally legal, the lifted surface is convex and its projection is Delaunay.',
+      'For cocircular sites, a face of the Delaunay subdivision may admit several triangulations. They are connected by flips inside the face, since each can be changed to a fan at a fixed vertex. In a cocircular flip the chord comparisons hold with equality and the same weak bounds apply in either direction. Such a flip preserves the smallest angle. Every Delaunay triangulation therefore attains the optimum reached from an arbitrary starting triangulation.',
     ],
     example:
-      'A flip may improve all locally limiting angles while the smallest angle elsewhere stays fixed. The global minimum is guaranteed to be nondecreasing at each step.',
+      'Suppose the smallest angle in the two old triangles is 20° and a triangle elsewhere has an angle of 12°. A strict flip improves the 20° local minimum, while the 12° angle stays where it is. The proof needs only that the global minimum never decreases.',
   },
   18: {
     problem:
       'Modify the planar recursive minimum-enclosing-ball algorithm so that an optimal disk defined by just two input sites is returned correctly.',
-    idea: 'Carry a set R of forced boundary sites. When only two constraints remain and there are no unprocessed sites, their diameter disk is the minimum feasible base case.',
+    idea: 'Two points can determine the whole enclosing disk. If a and b are the only required boundary points and there is nothing left to test, return the disk with diameter ab. If unprocessed points remain, one of them can still force a larger disk.',
     steps: [
-      'Shuffle the sites once. In solve(P,R), contain P∪R while requiring every point in R to be on the boundary. Initially R is empty.',
-      'If |R|=3, return its circumdisk. If P is empty, return the empty disk for |R|=0, a zero-radius disk for |R|=1, or the diameter disk for |R|=2. For a nonempty remainder and two constraints, continue checking the remaining sites.',
-      'Remove p, solve without it, and test containment in the closed disk. When p is outside, repeat that subproblem with p forced onto the boundary. Return the final disk and its defining sites.',
+      'Shuffle the sites. Let solve(P,R) return the smallest disk containing P with all sites of R on its boundary. Start with R empty. The empty disk used in the base case contains no sites.',
+      'When P is empty, return the smallest disk through R. With zero required sites use the empty disk, with one use radius zero, and with two use their diameter disk. Three feasible distinct boundary sites fix their circumdisk, so a call with three can return immediately.',
+      'Otherwise remove the last site p and solve for the remaining prefix with R. If that closed disk contains p, keep it. If p lies outside, solve the prefix again with p added to R. Keep the defining sites along with the disk.',
     ],
     pseudocode: `solve(P, R):
   if |R| = 3: return circumdisk(R)
@@ -194,12 +197,13 @@ for s in a uniform random permutation:
   if p lies in D: return D
   return solve(Q, R ∪ {p})`,
     proof: [
-      'Any disk through a and b has radius at least |a−b|/2. Equality holds precisely at their midpoint, so the two-site base disk is optimal. Three noncollinear forced boundary points fix a unique circle. An unconstrained obtuse triangle has a two-site optimum on its longest side.',
-      'If the reduced optimum already contains p, it is feasible and optimal for the full subproblem. If p violates it, the full optimum must put p on its boundary. Otherwise move the full center slightly toward the smaller reduced optimum. With a fixed anchor a in R, other forced sites impose bisector equalities and containment of q gives the affine inequality ‖c−q‖²≤‖c−a‖². The move preserves feasibility and p’s slack while reducing squared radius. For empty R use convexity of the maximum squared distance to the remaining sites. The contradiction justifies the second call and guarantees a feasible forced set. In particular, the recursion never forces three distinct collinear sites onto one circle.',
+      'A disk containing a and b has radius at least |a−b|/2. The disk centered at their midpoint attains that radius, so it is the optimal two-site answer. Another point can enlarge it only if that point lies outside.',
+      'If the optimum for the prefix already covers p, adding p preserves its optimality. If it misses p, the boundary lemma forces p onto the new optimal circle. To see why, suppose p were strictly inside the full optimum. Move its center a little toward the optimum for the prefix. For nonempty R, choose a fixed boundary site a. Equidistance from the remaining forced sites is a linear condition on the center c, and each containment inequality |c−q|² ≤ |c−a|² is linear after expansion. The move preserves those conditions, decreases the radius and keeps p inside for a sufficiently small move. This contradicts optimality.',
+      'With R empty and a nonempty prefix, the maximum distance to its sites is a convex function of the center. A small move toward the prefix optimum again allows a smaller disk while p remains inside. If the prefix is empty, its first site gives a radius-zero disk directly. The recursion therefore keeps its boundary constraints feasible. Three distinct collinear points can never all be forced onto one circle.',
     ],
     complexity:
-      'For a uniform permutation in general position, a random last site is forced with probability at most (3−|R|)/|P|. The usual fixed-dimensional recurrence yields expected O(n) time. Base disks and containment tests take O(1) time.',
+      'In general position, at most 3−|R| of the remaining sites are needed to define the optimum in addition to R. The uniformly random last site triggers the second call with probability at most (3−|R|)/|P|. The fixed-dimensional recursion takes O(n) expected time.',
     example:
-      'For a=(−2,0), b=(2,0), c=(0,1), the diameter disk of a,b has center (0,0) and radius 2, and contains c. Replacing c by (0,3) makes that disk infeasible. The three-site optimum has center (0,5/6) and radius 13/6.',
+      'For a=(−2,0), b=(2,0) and c=(0,1), the diameter disk of a and b already contains c. Its center is (0,0) and its radius is 2. Moving c to (0,3) puts it outside. The new optimum passes through all three sites, with center (0,5/6) and radius 13/6.',
   },
 }

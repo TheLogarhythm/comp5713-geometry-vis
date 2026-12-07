@@ -140,7 +140,7 @@ export const lectures: Lecture[] = [
     group: 3,
     title: 'Minimum enclosing ball',
     file: '14-meb.pdf',
-    idea: 'Move the candidate center toward a farthest site and study how the distance to the optimal center changes.',
+    idea: 'Add a farthest site to a small subset and recompute its enclosing ball. Stop when the expanded ball covers all sites.',
   },
   {
     number: 15,
@@ -268,7 +268,7 @@ const review: Entry[] = [
   [
     'No immediate reverse flip',
     2,
-    'Compare the fourth site with each diagonal’s circumcircle in the same convex quadrilateral.',
+    'For each diagonal, look at the two opposite angles. What do their sums add up to in the quadrilateral?',
     'delaunay',
   ],
   [
@@ -289,12 +289,12 @@ const review: Entry[] = [
   [
     'Delaunay conflict lists',
     2,
-    'Track which uninserted sites lie inside each current triangle’s circumcircle.',
+    'Lift the sites onto the paraboloid. For each hull face, keep a list of the uninserted sites that can see it.',
   ],
   [
     'Upper envelope of planes',
     3,
-    'Relate an insertion to the portion of the visible envelope it replaces.',
+    'Write the plane height as (a,b,c) · (x,y,1). Which coefficient points can maximize this expression?',
   ],
   [
     'Tall compressed quadtrees',

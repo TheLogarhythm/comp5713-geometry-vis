@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { exercises, groups } from './catalog'
 import type { Exercise } from './catalog'
-import { lectureByExercise, companionExample, exerciseHref } from './practice'
+import { lecturesByExercise, companionExample, exerciseHref } from './practice'
 import { Icon } from './Artwork'
 import './exercises.css'
 
@@ -56,15 +56,15 @@ function matches(e: Exercise, search: Search) {
 }
 
 export function ExerciseLinks({ item }: { item: Exercise }) {
-  const chapter = lectureByExercise.get(item.id)
+  const chapters = lecturesByExercise.get(item.id) ?? []
   const related = companionExample[item.id]
   return (
     <div className="practice-links">
-      {chapter && (
-        <a href={'#/lectures/' + String(chapter).padStart(2, '0')}>
+      {chapters.map((chapter) => (
+        <a key={chapter} href={'#/lectures/' + String(chapter).padStart(2, '0')}>
           Read lecture {String(chapter).padStart(2, '0')}
         </a>
-      )}
+      ))}
       {related && !item.example && (
         <a href={'#/examples/' + related + '?case=simple'}>Explore related example</a>
       )}

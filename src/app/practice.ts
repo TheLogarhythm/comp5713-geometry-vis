@@ -8,11 +8,11 @@ export const practice: Record<number, string[]> = {
   7: ['Review 12', 'Review 14'],
   8: ['E6', 'Review 10', 'Review 11'],
   10: ['E8', 'Review 15'],
-  11: ['E9', 'Review 17'],
-  12: ['Review 16', 'Review 20'],
+  11: ['E9', 'Review 16', 'Review 17', 'Review 20'],
+  12: ['Review 16'],
   13: ['Review 18'],
   14: ['E10', 'Review 19'],
-  15: ['E11', 'Review 21'],
+  15: ['E11', 'Review 20', 'Review 21'],
   16: ['E12', 'Review 22', 'Review 23'],
   17: ['E13', 'E14', 'Review 24', 'Review 25', 'Review 26'],
 }
@@ -22,9 +22,13 @@ export function exerciseHref(id: string) {
     : '#/exercises?q=' + encodeURIComponent(id)
 }
 
-export const lectureByExercise = new Map<string, number>()
+export const lecturesByExercise = new Map<string, number[]>()
 for (const [number, ids] of Object.entries(practice)) {
-  for (const id of ids) lectureByExercise.set(id, Number(number))
+  for (const id of ids) {
+    const list = lecturesByExercise.get(id) ?? []
+    list.push(Number(number))
+    lecturesByExercise.set(id, list)
+  }
 }
 export const companionExample: Record<string, string> = {
   'Review 01': 'divide-conquer-hull',
@@ -41,7 +45,7 @@ export const companionExample: Record<string, string> = {
   'Review 17': 'edge-legalization',
   'Review 18': 'enclosing-disk',
   'Review 19': 'coreset-ball',
-  'Review 20': 'triangle-history',
+  'Review 20': 'spatial-hull',
   'Review 21': 'spatial-hull',
   'Review 22': 'compressed-quadtree',
   'Review 23': 'compressed-quadtree',
