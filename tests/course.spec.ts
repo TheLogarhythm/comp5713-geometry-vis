@@ -165,3 +165,31 @@ test('dragging primal A updates its dual line while preserving the current step'
   expect(after[0] - before[0]).toBeCloseTo((44 * delta) / 100, 2)
   expect(after.slice(1)).toEqual(before.slice(1))
 })
+
+test('the k-d construction grows with playback and can fit a large tree on screen', async ({ page }) => {
+  await page.goto('/#/examples/kd-build?case=challenge')
+  const diagram = page.locator('figure.structure-diagram')
+  const timeline = page.getByRole('slider', { name: 'Timeline' })
+  await expect(diagram.getByRole('img', { name: 'K-d tree' })).toBeVisible()
+  await expect(diagram.locator('.structure-node')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Next median split' }).click()
+  await expect(diagram.locator('.structure-node')).toHaveCount(3)
+  await expect(diagram.locator('.structure-node.focused')).toContainText('x =')
+  await timeline.press('End')
+  await expect(diagram.locator('.structure-node')).toHaveCount(39)
+  await diagram.getByRole('button', { name: 'Fit whole diagram' }).click()
+  const allVisible = await diagram.locator('.structure-window').evaluate((view) =>
+    view.scrollWidth <= view.clientWidth + 1 && view.scrollHeight <= view.clientHeight + 1)
+  expect(allVisible).toBe(true)
+  await diagram.getByRole('button', { name: 'Read at full size' }).click()
+  await expect(diagram.locator('.structure-window')).toHaveAttribute('tabindex', '0')
+  await timeline.press('Home')
+  await expect(diagram.locator('.structure-node')).toHaveCount(1)
+})
+
+test('the three featured examples open the hand-traceable case from the course map', async ({ page }) => {
+  for (const id of ['convex-hull', 'kd-tree', 'delaunay']) {
+    await page.goto('/#/examples/' + id)
+    await expect(page.getByRole('link', { name: 'Simple case', exact: true })).toHaveAttribute('aria-current', 'page')
+  }
+})

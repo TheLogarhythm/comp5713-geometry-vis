@@ -59,7 +59,7 @@ type Preset = keyof typeof presets
 const notes = [
   {
     title: 'Companion E1',
-    body: 'Start with A(0, 0), B(1, 3), C(2, 1), D(3, 4), and E(4, 0). Predict the upper chain after inserting D, then step forward to check it.',
+    body: 'In the five-point preset, the upper chain starts A → B → C. When D arrives, trace B → C → D with your finger. It turns left, so remove C and try A → B → D. That turn is right, so D stays after B.',
   },
   {
     title: 'The turn test',
@@ -67,7 +67,7 @@ const notes = [
   },
   {
     title: 'Why the pop is safe',
-    body: 'Each scan keeps a clockwise chain. When a new point creates a left turn at the end, the middle point falls on the interior side of the chord joining its two neighbors. Removing it restores the turn condition at that position. A zero turn is collinear; the boundary option decides whether to keep that site.',
+    body: 'The upper scan travels left to right. At a left turn, the middle point lies below the shortcut between its neighbors, so the upper boundary can skip it. The lower scan travels the other way and uses the same right-turn rule. After each pop, test the new end of the chain again.',
   },
   {
     title: 'Cost and input',
@@ -83,16 +83,6 @@ export default function Hull({ difficulty = 'simple' }: { difficulty?: Difficult
   const [selected, select] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
   const trace = useMemo(() => hullTrace(points, keepBoundary), [points, keepBoundary])
-  const firstDecision = trace.findIndex(
-    (s) => s.line === 4 && s.triple.map((p) => p.id).join('') === 'BCD',
-  )
-  const initialStep =
-    firstDecision >= 0
-      ? firstDecision
-      : Math.max(
-          0,
-          trace.findIndex((s) => s.line === 4),
-        )
   const picked = points.find((p) => p.id === selected)
 
   function load(id: Preset) {
@@ -153,7 +143,7 @@ export default function Hull({ difficulty = 'simple' }: { difficulty?: Difficult
               0,
               trace.findIndex((s) => s.line === 4 && s.candidate?.id === 'O'),
             )
-          : initialStep
+          : 0
       }
       actionLabel="Next pop"
       keyStep={(i) => trace[i].line === 5}
@@ -194,14 +184,14 @@ export default function Hull({ difficulty = 'simple' }: { difficulty?: Difficult
         <HullPlot
           sites={points}
           selected={selected}
-          step={trace[index] ?? trace[initialStep]}
+          step={trace[index]}
           select={select}
           move={move}
           remove={remove}
         />
       )}
       state={(index) => {
-        const step = trace[index] ?? trace[initialStep]
+        const step = trace[index]
         const stack = step.hull ?? (step.pass === 'Upper' ? step.upper : step.lower)
         return (
           <div className="hull-readout">

@@ -21,7 +21,7 @@ The sun and moon control in the header switches between light and dark appearanc
 
 ## Explore
 
-The course map opens a chapter for each numbered note (01–08 and 10–20). Open **Examples** for the searchable algorithm index. Each example offers a hand-traceable **Simple case** and a **Challenge case** with multiple decisions. Exercise links open the matching introductory preset when one exists.
+The course map opens a chapter for each numbered note (01–08 and 10–20). Open **Examples** for the searchable algorithm index. Each example opens with a hand-traceable **Simple case**. Select **Challenge case** for a larger input. Tree and history diagrams follow the timeline. On large diagrams, **Fit whole diagram** shows the full structure and **Read at full size** restores readable labels. Exercise links open the matching introductory preset when one exists.
 
 - **2D Convex Hull** shows one insertion removing five consecutive candidates from a 22-site upper-chain scan.
 - **k-d Tree Range Search** compares a compact box and a thin strip over 32 sites. Both report eight points, with different search costs.

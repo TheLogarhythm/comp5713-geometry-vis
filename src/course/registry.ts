@@ -9,16 +9,16 @@ export const chapters = [...earlyChapters, ...middleChapters, ...advancedChapter
 export const computedExamples = [...early, ...middle, ...advanced]
 export const specialCases = {
   'convex-hull': {
-    simple: 'Trace the five sites from Companion E1 by hand.',
+    simple: 'Build the upper boundary of five sites. When D arrives, decide whether C still belongs on it.',
     challenge: 'Insert 22 sites. Predict which candidates the high point O will remove.',
   },
   'kd-tree': {
-    simple: 'Move a rectangle over eight sites and follow the search tree.',
+    simple: 'Trace a rectangle over eight sites. At each cell, decide whether to skip it, report all its sites, or open its children.',
     challenge:
       'Compare a compact query with a horizontal strip over 32 sites. Both report eight sites.',
   },
   delaunay: {
-    simple: 'Move the fourth vertex across the circumcircle in Companion E9.',
+    simple: 'Start with diagonal AC. Move D inside, onto, or outside the circle through ABC to see when AC flips.',
     challenge: 'Insert a site into a triangulation and follow the chain of local legality tests.',
   },
 }

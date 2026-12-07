@@ -32,8 +32,16 @@ export function containsCell(box: Rect, cell: Rect) {
   )
 }
 
+function separatingBound(cell: Rect, query: Rect) {
+  if (cell.right < query.left) return `its largest x, ${cell.right}, is below the query minimum ${query.left}`
+  if (cell.left > query.right) return `its smallest x, ${cell.left}, exceeds the query maximum ${query.right}`
+  if (cell.top < query.bottom) return `its largest y, ${cell.top}, is below the query minimum ${query.bottom}`
+  if (cell.bottom > query.top) return `its smallest y, ${cell.bottom}, exceeds the query maximum ${query.top}`
+  return ''
+}
+
 export function disjoint(a: Rect, b: Rect) {
-  return a.right < b.left || b.right < a.left || a.top < b.bottom || b.top < a.bottom
+  return Boolean(separatingBound(a, b))
 }
 
 // The supplied root cell encloses all sites. Leaves hold each site exactly once.
@@ -73,8 +81,9 @@ export function rangeQuery(root: KdNode | null, box: Rect): Frame[] {
     visited.push(node.id)
     const name = node.site ? 'the cell of ' + node.site.id : 'cell ' + node.id
     record(node, 'visit', 0, 'Compare ' + name + ' with the closed query rectangle.')
-    if (disjoint(box, node.cell)) {
-      record(node, 'prune', 1, 'The cell is disjoint. Skip every site below it.')
+    const gap = separatingBound(node.cell, box)
+    if (gap) {
+      record(node, 'prune', 1, `Skip ${name} because ${gap}. Every site in this cell misses the rectangle.`)
       return
     }
     if (containsCell(box, node.cell)) {
@@ -84,7 +93,7 @@ export function rangeQuery(root: KdNode | null, box: Rect): Frame[] {
         node,
         'accept',
         2,
-        'The whole cell is inside. Report ' + reported.slice(before).join(', ') + ' together.',
+        'The rectangle covers ' + name + '. Report ' + reported.slice(before).join(', ') + ' without testing any smaller cells.',
       )
       return
     }
@@ -95,18 +104,18 @@ export function rangeQuery(root: KdNode | null, box: Rect): Frame[] {
         node,
         inside ? 'report' : 'miss',
         3,
-        node.site.id +
+        `${node.site.id} (${node.site.x}, ${node.site.y})` +
           (inside
             ? ' is inside or on the boundary. Report it.'
             : ' lies outside. Return without reporting it.'),
       )
       return
     }
-    record(node, 'descend', 4, 'The query cuts this cell. Inspect its two children in order.')
+    record(node, 'descend', 4, `The rectangle covers only part of ${name}. The split at ${node.axis} = ${node.split} makes two child cells. Search each in turn.`)
     node.children!.forEach(visit)
   }
-  record(null, 'start', 0, 'Start with the root cell, which contains all sites.')
+  record(null, 'start', 0, `Find the sites with ${box.left} ≤ x ≤ ${box.right} and ${box.bottom} ≤ y ≤ ${box.top}. Start at the root, which covers the whole map.`)
   if (root) visit(root)
-  record(null, 'done', 5, 'Query complete. Reported ' + reported.length + ' of the sites.')
+  record(null, 'done', 5, `Tested ${visited.length} cells. ${reported.length ? 'Sites inside or on the rectangle: ' + reported.join(', ') + '.' : 'The rectangle contains no sites.'}`)
   return steps
 }

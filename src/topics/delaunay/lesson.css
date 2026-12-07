@@ -196,3 +196,15 @@
     animation: none;
   }
 }
+.df-distance {
+  stroke: var(--orange);
+  stroke-width: 1.7;
+  stroke-dasharray: 4 3;
+}
+.df-center-label {
+  fill: var(--orange);
+  font: 13px var(--mono), monospace;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+}

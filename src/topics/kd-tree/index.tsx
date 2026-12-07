@@ -324,9 +324,13 @@ function TreeState({ frame, root }: { frame: Frame; root: KdNode }) {
           </g>
         ))}
       </svg>
+      <p className="kd-output">
+        At a fork, read the split coordinate. The left branch takes the lower half and the right
+        branch the upper half. Leaf labels match the sites on the map.
+      </p>
       {nodes.some((n) => n.children?.some((child) => !centers.has(child.id))) && (
         <p className="kd-output">
-          Tree window · cell {visible.id}. Internal nodes continue below the last row.
+          Showing the subtree rooted at {visible.id}. Some branches continue below the last row.
         </p>
       )}
       <div className="kd-output">
@@ -347,7 +351,7 @@ const pseudocode = [
 const notes = [
   {
     title: 'Input',
-    body: 'The sites lie in a closed rectangular domain. Median splits alternate between x and y. Every site belongs to exactly one leaf.',
+    body: 'The first split separates smaller and larger x coordinates. The next splits use y. Continue alternating until each leaf holds a single site.',
   },
   {
     title: 'Why it works',
@@ -359,7 +363,7 @@ const notes = [
   },
   {
     title: 'Review 07',
-    body: 'Move the query so it contains an entire child cell. Predict how many cell comparisons can be skipped. The course exercise generalizes the bound to O(n^(1−1/d) + k) in fixed dimension d ≥ 2. In one dimension the usual bound is O(log n + k).',
+    body: 'Try the All sites preset. The root cell fits inside the query, so one cell comparison reports every site. The course exercise generalizes the bound to O(n^(1−1/d) + k) in fixed dimension d ≥ 2. In one dimension the usual bound is O(log n + k).',
   },
 ]
 export default function KdTree({ difficulty = 'simple' }: { difficulty?: Difficulty }) {
@@ -406,7 +410,7 @@ export default function KdTree({ difficulty = 'simple' }: { difficulty?: Difficu
     <Example
       title="k-d Tree Range Search"
       lecture="Lecture 04"
-      question="Which subtrees can the query skip?"
+      question="Which sites fall inside the rectangle, and which branches can we skip?"
       steps={steps}
       pseudocode={pseudocode}
       source={source}

@@ -29,7 +29,7 @@ const pseudocode = [
 const notes = [
   {
     title: 'Input',
-    body: 'Four vertices in cyclic order form a strictly convex quadrilateral. AC and BD are its two possible diagonals. The movable vertex snaps to a quarter-unit grid.',
+    body: 'Start with triangles ABC and ACD sharing diagonal AC. All three corners of ABC lie on the dashed circle. D is the one vertex left to test.',
   },
   {
     title: 'Why it works',
@@ -41,7 +41,7 @@ const notes = [
   },
   {
     title: 'Companion E9 · Review 16',
-    body: 'Start with the exercise preset. Predict which diagonal survives, then verify it with the second circumcircle. Move D to (0, 2) to see why a tie needs its own rule.',
+    body: 'For Companion E9, O = (1, 1) and D = (0, 1). The squared distance OD² is 1 and the squared radius is 2, so D is inside. Flip to BD. Move D to (0, 2) and both squared distances become 2.',
   },
 ]
 const number = (value: number) => String(Number(value.toFixed(3)))
@@ -56,7 +56,12 @@ const snap = (n: number) => Math.round(n * 4) / 4
 type Phase = 'input' | 'circle' | 'test' | 'edge' | 'verify'
 type Result = ReturnType<typeof localEdgeFlip>
 
-function getSteps(result: Result) {
+function getSteps(result: Result, d: Point) {
+  const o = result.firstCircle
+  const distance2 = (d.x - o.x) ** 2 + (d.y - o.y) ** 2
+  const radius2 = (A.x - o.x) ** 2 + (A.y - o.y) ** 2
+  const comparison = result.position === 'inside' ? '<' : result.position === 'on' ? '=' : '>'
+  const distanceTest = `OD² = ${distance2} ${comparison} r² = ${radius2}. `
   const entry = (line: number, phase: Phase, message: string) => ({ line, phase, message })
   const testMessage = {
     inside: 'D lies inside the circle through ABC. AC fails the local Delaunay test.',
@@ -74,9 +79,9 @@ function getSteps(result: Result) {
     entry(
       1,
       'circle',
-      'Draw the circle through A, B and C. Predict where the fourth vertex falls.',
+      'Draw the circle through A, B and C. Its center O is ' + coords(o) + '. Compare OD with the radius to decide whether D is inside.',
     ),
-    entry(2, 'test', testMessage),
+    entry(2, 'test', distanceTest + testMessage),
     entry(
       flip ? 3 : 4,
       'edge',
@@ -177,6 +182,8 @@ function Diagram({
               cy={sy(circle.y)}
               r={circle.radius * scale}
             />
+            {tested && <line className="df-distance" x1={sx(circle.x)} y1={sy(circle.y)}
+              x2={sx(tested === 'C' ? C.x : d.x)} y2={sy(tested === 'C' ? C.y : d.y)} />}
             <path
               className="df-center"
               d={
@@ -191,6 +198,7 @@ function Diagram({
                 'v8'
               }
             />
+            <text x={sx(circle.x) + 8} y={sy(circle.y) + 15} className="df-center-label">O</text>
           </g>
         )}
         {phase === 'edge' && useBD && (
@@ -263,7 +271,7 @@ export default function Delaunay() {
   const [d, setD] = useState<Point>(presets[0].d)
   const [version, setVersion] = useState(0)
   const result = useMemo(() => localEdgeFlip(A, B, C, d), [d])
-  const steps = useMemo(() => getSteps(result), [result])
+  const steps = useMemo(() => getSteps(result, d), [result, d])
   const preset = presets.findIndex((p) => p.d.x === d.x && p.d.y === d.y)
   const move = (p: Point) => {
     const next = {

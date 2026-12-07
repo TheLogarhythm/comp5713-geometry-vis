@@ -256,11 +256,7 @@ export default function Pages({ route, hash }: { route: string; hash: string }) 
   const special = Object.hasOwn(specialCases, id)
   const params = new URLSearchParams(hash.split('?')[1])
   const difficulty: Difficulty =
-    params.get('preset') === 'exercise' || params.get('case') === 'simple'
-      ? 'simple'
-      : params.get('case') === 'challenge' || special
-        ? 'challenge'
-        : 'simple'
+    params.get('case') === 'challenge' && params.get('preset') !== 'exercise' ? 'challenge' : 'simple'
   const data = computedExamples.find((e) => e.id === (id === 'delaunay' ? 'edge-legalization' : id))
   const descriptions = special ? specialCases[id as ExampleId] : data!.cases
   return (

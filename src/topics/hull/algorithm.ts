@@ -35,7 +35,7 @@ export function monotoneHull(
       observe({ line, message, pass, upper: [...upper], lower: [...lower], triple: [], ...details })
   }
 
-  record(0, `Sort the sites by x, then y. There are ${points.length} distinct locations.`)
+  record(0, `Sort the ${points.length} distinct locations from left to right, breaking ties by y. The upper scan will read them in this order.`)
   if (points.length <= 1) {
     pass = 'Complete'
     record(
@@ -62,15 +62,21 @@ export function monotoneHull(
         const turn = orient(a, b, p)
         const triple = [a, b, p]
         const remove = keepBoundary ? turn > 0 : turn >= 0
-        const kind = turn > 0 ? 'a left turn' : turn < 0 ? 'a right turn' : 'collinear'
-        record(4, `${a.id} → ${b.id} → ${p.id} is ${kind}. Should ${b.id} stay on the chain?`, {
+        const decision = turn > 0
+          ? 'a left turn. Remove the middle site'
+          : turn < 0
+            ? 'a right turn. Keep the middle site'
+            : keepBoundary
+              ? 'a straight line. The boundary option keeps'
+              : 'a straight line. Only the endpoints are needed, so remove'
+        record(4, `${a.id} → ${b.id} → ${p.id} gives ${decision} ${b.id}.`, {
           candidate: p,
           triple,
           turn,
         })
         if (!remove) break
         chain.pop()
-        record(5, `Pop ${b.id} from the chain. Its input site stays in place.`, {
+        record(5, `Pop ${b.id}. ${chain.length >= 2 ? 'Test the new last two sites with ' + p.id + ' next.' : 'Only one site remains, so ' + p.id + ' can join it.'}`, {
           candidate: p,
           triple,
           turn,
@@ -100,7 +106,7 @@ export function monotoneHull(
   }
 
   const hull = [...upper.slice(0, -1), ...lower.slice(0, -1)]
-  record(8, `Join the two chains at their endpoints. The boundary contains ${hull.length} sites.`, {
+  record(8, `Follow the upper chain out and the lower chain back. Count their shared endpoints once. The ${hull.length} boundary sites, in order, are ${hull.map((p) => p.id).join(' → ')}.`, {
     hull,
   })
   return hull
