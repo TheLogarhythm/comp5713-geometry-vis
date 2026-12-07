@@ -7,6 +7,7 @@ import { planar } from './planar'
 import { location } from './location'
 import { spatial } from './spatial'
 import { FlipFigure } from './FlipFigure'
+import { RepresentativeFigure, StripFigure, TrapezoidScanFigure } from './ProofFigures'
 import './review.css'
 
 const solutions = { ...planar, ...location, ...spatial }
@@ -59,16 +60,18 @@ export default function ReviewPage({ item }: { item: Exercise }) {
                 </ol>
               </section>
             )}
-            {pseudocode && (
+            {example && (
               <section>
-                <h3>Pseudocode</h3>
-                <pre tabIndex={0} aria-label="Pseudocode">
-                  <code>{pseudocode}</code>
-                </pre>
+                <h3>Example</h3>
+                <p>{example}</p>
+                {number === 9 && <StripFigure />}
+                {number === 16 && <FlipFigure />}
+                {number === 25 && <RepresentativeFigure />}
               </section>
             )}
             <section>
               <h3>Why it works</h3>
+              {number === 14 && <TrapezoidScanFigure />}
               {proof.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -79,11 +82,12 @@ export default function ReviewPage({ item }: { item: Exercise }) {
                 <p>{complexity}</p>
               </section>
             )}
-            {example && (
+            {pseudocode && (
               <section>
-                <h3>Example</h3>
-                {number === 16 && <FlipFigure />}
-                <p>{example}</p>
+                <h3>Pseudocode</h3>
+                <pre tabIndex={0} aria-label="Pseudocode">
+                  <code>{pseudocode}</code>
+                </pre>
               </section>
             )}
             {references && (

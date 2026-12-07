@@ -1,0 +1,40 @@
+.proof-figure {
+  max-width: 36rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--surface-soft);
+}
+.proof-figure label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.proof-figure select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: .3rem;
+  padding: .3rem .45rem;
+}
+.proof-figure svg {
+  width: min(100%, 23rem);
+  margin: .6rem auto;
+}
+.proof-figure text {
+  fill: var(--ink);
+  paint-order: stroke fill;
+  stroke: var(--surface-soft);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  font: 14px var(--mono);
+}
+.proof-figure figcaption {
+  color: var(--muted);
+  font-size: .93rem;
+  line-height: 1.5;
+}
