@@ -256,7 +256,7 @@ export function TrapezoidScanFigure() {
           strokeWidth="2.8"
           strokeLinecap="round"
         />
-        <text x="334" y="71" fill="var(--blue)">
+        <text x="348" y="71" textAnchor="end" fill="var(--blue)">
           new s
         </text>
         <text x="176" y="148" textAnchor="middle" className="fig-note">

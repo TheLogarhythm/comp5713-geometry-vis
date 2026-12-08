@@ -38,6 +38,51 @@ test('all review problems have direct links and independently disclosed hints an
       await expect(solution.locator('pre code')).toBeVisible()
     }
     if (href.endsWith('16')) await expect(solution.getByRole('img')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const clipped = await solution.locator('svg').evaluateAll((svgs) => {
+      const bad: string[] = []
+      for (const svg of svgs) {
+        if (!(svg instanceof SVGSVGElement)) continue
+        const vb = svg.viewBox.baseVal
+        if (!vb || vb.width <= 40 || vb.height <= 40) continue
+        const svgCtm = svg.getScreenCTM()
+        const toRoot = (el: SVGGraphicsElement, b: DOMRect) => {
+          const ctm = el.getScreenCTM()
+          if (!svgCtm || !ctm) return { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height }
+          const m = svgCtm.inverse().multiply(ctm)
+          const p1 = new DOMPoint(b.x, b.y).matrixTransform(m)
+          const p2 = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m)
+          return {
+            x1: Math.min(p1.x, p2.x),
+            y1: Math.min(p1.y, p2.y),
+            x2: Math.max(p1.x, p2.x),
+            y2: Math.max(p1.y, p2.y),
+          }
+        }
+        const boxes = Array.from(svg.querySelectorAll('rect'))
+          .map((r) => toRoot(r, r.getBBox()))
+          .filter((b) => b.x2 - b.x1 > 20 && b.y2 - b.y1 > 14 && b.y2 - b.y1 <= 75)
+        for (const t of Array.from(svg.querySelectorAll('text'))) {
+          const text = (t.textContent ?? '').trim()
+          if (!text) continue
+          const tb = toRoot(t, t.getBBox())
+          if (tb.x1 < vb.x - 1 || tb.x2 > vb.x + vb.width + 1 || tb.y1 < vb.y - 1 || tb.y2 > vb.y + vb.height + 1) {
+            bad.push(`viewBox overflow: "${text}"`)
+          }
+          const cx = (tb.x1 + tb.x2) / 2
+          const cy = (tb.y1 + tb.y2) / 2
+          for (const rb of boxes) {
+            if (cx >= rb.x1 && cx <= rb.x2 && cy >= rb.y1 && cy <= rb.y2) {
+              if (tb.x1 < rb.x1 - 1 || tb.x2 > rb.x2 + 1 || tb.y1 < rb.y1 - 1 || tb.y2 > rb.y2 + 1) {
+                bad.push(`box overflow: "${text}"`)
+              }
+            }
+          }
+        }
+      }
+      return bad
+    })
+    expect(clipped, href + ' has SVG text outside bounds').toEqual([])
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(overflow, href + ' exceeds viewport width').toBeLessThanOrEqual(1)
   }

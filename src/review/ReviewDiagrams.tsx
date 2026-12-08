@@ -236,12 +236,13 @@ export function ReviewDiagram({ number }: { number: number }) {
     case 3:
       return (
         <FigureShell
+          viewBox="0 0 440 190"
           label="Coordinate filter square versus true distance-2 circle for unit disks"
           caption="The sweep box (dashed square, half-width 2) quickly filters candidates. Center B at (2, 0) touches (d² = 4), while corner candidate C at (1.5, 1.5) fails the exact test (d² = 4.5 > 4)."
         >
-          {/* Filter square of half-size 60 (= distance 2) centered at (165, 98) */}
+          {/* Filter square of half-size 60 (= distance 2) centered at (142, 98) */}
           <rect
-            x="105"
+            x="82"
             y="38"
             width="120"
             height="120"
@@ -252,7 +253,7 @@ export function ReviewDiagram({ number }: { number: number }) {
           />
           {/* True distance-2 circle */}
           <circle
-            cx="165"
+            cx="142"
             cy="98"
             r="60"
             fill="var(--teal-soft)"
@@ -260,32 +261,32 @@ export function ReviewDiagram({ number }: { number: number }) {
             strokeWidth="2"
           />
           {/* Center A(0,0) */}
-          <circle cx="165" cy="98" r="4.8" fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.4" />
-          <text x="150" y="102" textAnchor="end">
+          <circle cx="142" cy="98" r="4.8" fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.4" />
+          <text x="128" y="102" textAnchor="end">
             A(0,0)
           </text>
           {/* Tangent center B(2,0) */}
-          <line x1="165" y1="98" x2="225" y2="98" stroke="var(--teal)" strokeWidth="1.8" />
-          <circle cx="225" cy="98" r="4.8" fill="var(--teal)" stroke="var(--surface)" strokeWidth="1.4" />
-          <text x="236" y="102" fill="var(--teal)">
+          <line x1="142" y1="98" x2="202" y2="98" stroke="var(--teal)" strokeWidth="1.8" />
+          <circle cx="202" cy="98" r="4.8" fill="var(--teal)" stroke="var(--surface)" strokeWidth="1.4" />
+          <text x="214" y="102" fill="var(--teal)">
             B(2,0) · d²=4 (hit)
           </text>
           {/* Corner false positive C(1.5,1.5) -> +45, -45 */}
           <line
-            x1="165"
+            x1="142"
             y1="98"
-            x2="210"
+            x2="187"
             y2="53"
             stroke="var(--orange)"
             strokeWidth="1.8"
             strokeDasharray="4 3"
           />
-          <circle cx="210" cy="53" r="7.5" fill="var(--orange)" fillOpacity="0.2" />
-          <circle cx="210" cy="53" r="4.8" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.4" />
-          <text x="236" y="55" fill="var(--orange)">
+          <circle cx="187" cy="53" r="7.5" fill="var(--orange)" fillOpacity="0.2" />
+          <circle cx="187" cy="53" r="4.8" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.4" />
+          <text x="214" y="55" fill="var(--orange)">
             C(1.5,1.5) · d²=4.5 (miss)
           </text>
-          <text x="165" y="25" textAnchor="middle" className="fig-note">
+          <text x="220" y="23" textAnchor="middle" className="fig-note">
             y-tree filter box [−2, +2]² vs exact disk d² ≤ 4
           </text>
         </FigureShell>
@@ -364,13 +365,13 @@ export function ReviewDiagram({ number }: { number: number }) {
     case 5:
       return (
         <FigureShell
-          viewBox="0 0 420 175"
+          viewBox="0 0 420 185"
           label="Two disjoint cases for intervals intersecting query [a, b]"
           caption="Every interval touching [a, b] either covers a (Case 1, found by stabbing a) or starts strictly inside (a, b] (Case 2, found by scanning sorted left endpoints). The strict inequality > a prevents duplicates."
         >
           {/* Vertical guides at a and b */}
-          <line x1="145" y1="18" x2="145" y2="158" stroke="var(--orange)" strokeDasharray="4 3" strokeWidth="1.6" />
-          <line x1="265" y1="18" x2="265" y2="158" stroke="var(--blue)" strokeDasharray="4 3" strokeWidth="1.6" />
+          <line x1="145" y1="18" x2="145" y2="162" stroke="var(--orange)" strokeDasharray="4 3" strokeWidth="1.6" />
+          <line x1="265" y1="18" x2="265" y2="162" stroke="var(--blue)" strokeDasharray="4 3" strokeWidth="1.6" />
           {/* Query [a, b] */}
           <line x1="145" y1="36" x2="265" y2="36" stroke="var(--ink)" strokeWidth="3.5" strokeLinecap="round" />
           <circle cx="145" cy="36" r="4.5" fill="var(--orange)" />
@@ -379,23 +380,29 @@ export function ReviewDiagram({ number }: { number: number }) {
             query [a, b] = [2, 4]
           </text>
           {/* Case 1 interval [0, 2] */}
-          <line x1="55" y1="84" x2="145" y2="84" stroke="var(--orange)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="55" cy="84" r="4" fill="var(--orange)" />
+          <line x1="48" y1="84" x2="145" y2="84" stroke="var(--orange)" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="48" cy="84" r="4" fill="var(--orange)" />
           <circle cx="145" cy="84" r="4" fill="var(--orange)" />
-          <text x="158" y="88" fill="var(--orange)">
-            Case 1: ℓ ≤ a → found by stab(a)
+          <text x="158" y="80" fill="var(--orange)">
+            Case 1: ℓ ≤ a
+          </text>
+          <text x="158" y="96" className="fig-note">
+            found by stab(a)
           </text>
           {/* Case 2 interval [4, 7] */}
-          <line x1="265" y1="130" x2="365" y2="130" stroke="var(--teal)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="265" cy="130" r="4" fill="var(--teal)" />
-          <circle cx="365" cy="130" r="4" fill="var(--teal)" />
-          <text x="252" y="134" textAnchor="end" fill="var(--teal)">
-            Case 2: a &lt; ℓ ≤ b → sorted left-end scan
+          <line x1="265" y1="132" x2="372" y2="132" stroke="var(--teal)" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="265" cy="132" r="4" fill="var(--teal)" />
+          <circle cx="372" cy="132" r="4" fill="var(--teal)" />
+          <text x="252" y="128" textAnchor="end" fill="var(--teal)">
+            Case 2: a &lt; ℓ ≤ b
           </text>
-          <text x="145" y="170" textAnchor="middle" fill="var(--orange)">
+          <text x="252" y="144" textAnchor="end" className="fig-note">
+            sorted left-end scan
+          </text>
+          <text x="145" y="177" textAnchor="middle" fill="var(--orange)">
             a = 2
           </text>
-          <text x="265" y="170" textAnchor="middle" fill="var(--blue)">
+          <text x="265" y="177" textAnchor="middle" fill="var(--blue)">
             b = 4
           </text>
         </FigureShell>
@@ -409,13 +416,13 @@ export function ReviewDiagram({ number }: { number: number }) {
         >
           {/* Rect A: [0,2]x[0,1] */}
           <rect x="46" y="108" width="128" height="48" fill="var(--blue-soft)" stroke="var(--blue)" strokeWidth="1.8" />
-          <text x="86" y="136" fill="var(--blue)">
+          <text x="56" y="146" fill="var(--blue)">
             A (active)
           </text>
           {/* Rect C: [1,3]x[0.5,1.5] */}
           <rect x="110" y="84" width="128" height="48" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.8" />
-          <text x="146" y="102" fill="var(--teal)">
-            C (active)
+          <text x="118" y="102" fill="var(--teal)">
+            C
           </text>
           {/* Rect B: [2,4]x[1,2] */}
           <rect x="174" y="60" width="128" height="48" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="2.2" />
@@ -438,43 +445,44 @@ export function ReviewDiagram({ number }: { number: number }) {
     case 7:
       return (
         <FigureShell
+          viewBox="0 0 470 190"
           label="k-d tree query boundary hitting only two of four grandchildren over two levels"
           caption="Over two levels (one vertical split + one horizontal split), a vertical query edge crosses only one side of the vertical split, so it can visit at most 2 of the 4 grandchildren — yielding the O(√n) bound in 2D."
         >
           {/* Outer box */}
-          <rect x="34" y="24" width="196" height="136" fill="var(--surface-soft)" stroke="var(--ink)" strokeWidth="1.8" />
+          <rect x="20" y="24" width="192" height="136" fill="var(--surface-soft)" stroke="var(--ink)" strokeWidth="1.8" />
           {/* Two reached grandchildren shaded */}
-          <rect x="132" y="24" width="98" height="78" fill="var(--orange-soft)" stroke="none" />
-          <rect x="132" y="102" width="98" height="58" fill="var(--orange-soft)" stroke="none" />
+          <rect x="116" y="24" width="96" height="78" fill="var(--orange-soft)" stroke="none" />
+          <rect x="116" y="102" width="96" height="58" fill="var(--orange-soft)" stroke="none" />
           {/* Splits */}
-          <line x1="132" y1="24" x2="132" y2="160" stroke="var(--blue)" strokeWidth="2.2" />
-          <line x1="34" y1="84" x2="132" y2="84" stroke="var(--ink)" strokeWidth="1.4" />
-          <line x1="132" y1="102" x2="230" y2="102" stroke="var(--ink)" strokeWidth="1.4" />
+          <line x1="116" y1="24" x2="116" y2="160" stroke="var(--blue)" strokeWidth="2.2" />
+          <line x1="20" y1="84" x2="116" y2="84" stroke="var(--ink)" strokeWidth="1.4" />
+          <line x1="116" y1="102" x2="212" y2="102" stroke="var(--ink)" strokeWidth="1.4" />
           {/* Vertical query face */}
-          <line x1="184" y1="12" x2="184" y2="174" stroke="var(--orange)" strokeWidth="2.8" strokeDasharray="6 4" />
-          <text x="82" y="58" textAnchor="middle" className="fig-note">
+          <line x1="168" y1="12" x2="168" y2="174" stroke="var(--orange)" strokeWidth="2.8" strokeDasharray="6 4" />
+          <text x="68" y="58" textAnchor="middle" className="fig-note">
             skipped
           </text>
-          <text x="82" y="126" textAnchor="middle" className="fig-note">
+          <text x="68" y="126" textAnchor="middle" className="fig-note">
             skipped
           </text>
-          <text x="181" y="66" textAnchor="middle" fill="var(--orange)">
+          <text x="164" y="66" textAnchor="middle" fill="var(--orange)">
             visited
           </text>
-          <text x="181" y="134" textAnchor="middle" fill="var(--orange)">
+          <text x="164" y="134" textAnchor="middle" fill="var(--orange)">
             visited
           </text>
           {/* Formula annotation on right */}
-          <text x="252" y="62" className="fig-title">
+          <text x="230" y="62" className="fig-title">
             In d dimensions:
           </text>
-          <text x="252" y="88">
+          <text x="230" y="88">
             Q(n) = 2^(d−1) Q(n/2^d) + O(1)
           </text>
-          <text x="252" y="114" fill="var(--blue)">
+          <text x="230" y="114" fill="var(--blue)">
             ⇒ O(n^(1 − 1/d) + k)
           </text>
-          <text x="252" y="140" className="fig-note">
+          <text x="230" y="140" className="fig-note">
             d = 2 → O(√n + k)
           </text>
         </FigureShell>
@@ -643,35 +651,35 @@ export function ReviewDiagram({ number }: { number: number }) {
     case 12:
       return (
         <FigureShell
-          viewBox="0 0 420 175"
+          viewBox="0 0 470 175"
           label="Two probability branches at subproblem size m in randomized maximum finding"
           caption="At size m, the removed element x is the unique maximum with probability at most 1/m. So the expensive (m−1)-comparison scan contributes at most (m−1)/m < 1 expected comparison per level!"
         >
           {/* Root box */}
-          <rect x="20" y="64" width="102" height="44" rx="8" fill="var(--surface-soft)" stroke="var(--ink)" strokeWidth="1.6" />
-          <text x="71" y="83" textAnchor="middle">
+          <rect x="14" y="64" width="104" height="44" rx="8" fill="var(--surface-soft)" stroke="var(--ink)" strokeWidth="1.6" />
+          <text x="66" y="83" textAnchor="middle">
             size m
           </text>
-          <text x="71" y="100" textAnchor="middle" className="fig-note">
+          <text x="66" y="100" textAnchor="middle" className="fig-note">
             pick random x
           </text>
           {/* Cheap branch */}
-          <path d="M122 76 C158 76, 158 42, 198 42" fill="none" stroke="var(--teal)" strokeWidth="2.4" />
-          <rect x="198" y="18" width="204" height="48" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
-          <text x="210" y="39" fill="var(--teal)">
+          <path d="M118 76 C150 76, 150 42, 184 42" fill="none" stroke="var(--teal)" strokeWidth="2.4" />
+          <rect x="184" y="18" width="272" height="48" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
+          <text x="198" y="39" fill="var(--teal)">
             prob (m−1)/m : x ≤ x′
           </text>
-          <text x="210" y="57" className="fig-note">
+          <text x="198" y="57" className="fig-note">
             1 comparison, return x′ immediately
           </text>
           {/* Expensive branch */}
-          <path d="M122 96 C158 96, 158 130, 198 130" fill="none" stroke="var(--orange)" strokeWidth="2.4" />
-          <rect x="198" y="104" width="204" height="52" rx="8" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="1.6" />
-          <text x="210" y="125" fill="var(--orange)">
+          <path d="M118 96 C150 96, 150 130, 184 130" fill="none" stroke="var(--orange)" strokeWidth="2.4" />
+          <rect x="184" y="104" width="272" height="52" rx="8" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="1.6" />
+          <text x="198" y="125" fill="var(--orange)">
             prob 1/m : x &gt; x′ (x is max)
           </text>
-          <text x="210" y="144" className="fig-note">
-            1 + (m−1) comparisons → E = (m−1)/m &lt; 1
+          <text x="198" y="144" className="fig-note">
+            1 + (m−1) comps → E = (m−1)/m &lt; 1
           </text>
         </FigureShell>
       )
@@ -700,10 +708,10 @@ export function ReviewDiagram({ number }: { number: number }) {
           <text x="163" y="102" textAnchor="end" fill="var(--orange)">
             v
           </text>
-          <text x="275" y="30" fill="var(--blue)">
+          <text x="380" y="31" textAnchor="end" fill="var(--blue)">
             nearest blocker above
           </text>
-          <text x="275" y="154" fill="var(--blue)">
+          <text x="380" y="156" textAnchor="end" fill="var(--blue)">
             nearest blocker below
           </text>
         </FigureShell>
@@ -753,12 +761,13 @@ export function ReviewDiagram({ number }: { number: number }) {
     case 17:
       return (
         <FigureShell
+          viewBox="0 0 470 190"
           label="Inscribed angle comparison showing why a strict Delaunay flip increases the local minimum angle"
           caption="Because D lies strictly inside circumcircle(ABC), chord AB subtends a larger angle at D than at C (∠ADB > ∠ACB). The same holds for all four boundary sides, so every new angle beats the old minimum."
         >
           {/* Circumcircle of A, B, C */}
           <circle
-            cx="152"
+            cx="126"
             cy="96"
             r="68"
             fill="var(--blue-soft)"
@@ -766,9 +775,9 @@ export function ReviewDiagram({ number }: { number: number }) {
             strokeDasharray="5 4"
             strokeWidth="1.6"
           />
-          {/* Quadrilateral A(94,132), B(210,132), C(210,60), D(112,72) */}
+          {/* Quadrilateral A(68,132), B(184,132), C(184,60), D(86,72) */}
           <polygon
-            points="94,132 210,132 210,60 112,72"
+            points="68,132 184,132 184,60 86,72"
             fill="var(--surface)"
             fillOpacity="0.55"
             stroke="var(--ink)"
@@ -776,16 +785,16 @@ export function ReviewDiagram({ number }: { number: number }) {
             strokeLinejoin="round"
           />
           {/* Highlighted chord AB */}
-          <line x1="94" y1="132" x2="210" y2="132" stroke="var(--ink)" strokeWidth="3" />
+          <line x1="68" y1="132" x2="184" y2="132" stroke="var(--ink)" strokeWidth="3" />
           {/* Old diagonal AC vs new diagonal BD */}
-          <line x1="94" y1="132" x2="210" y2="60" stroke="var(--orange)" strokeWidth="1.8" strokeDasharray="4 3" />
-          <line x1="210" y1="132" x2="112" y2="72" stroke="var(--teal)" strokeWidth="2.6" />
+          <line x1="68" y1="132" x2="184" y2="60" stroke="var(--orange)" strokeWidth="1.8" strokeDasharray="4 3" />
+          <line x1="184" y1="132" x2="86" y2="72" stroke="var(--teal)" strokeWidth="2.6" />
           {/* Vertices */}
           {[
-            ['A', 94, 132, -13, 6],
-            ['B', 210, 132, 10, 6],
-            ['C', 210, 60, 10, -2],
-            ['D', 112, 72, -14, -4],
+            ['A', 68, 132, -13, 6],
+            ['B', 184, 132, 10, 6],
+            ['C', 184, 60, 10, -2],
+            ['D', 86, 72, -14, -4],
           ].map(([l, x, y, dx, dy]) => (
             <g key={String(l)}>
               <circle
@@ -802,16 +811,16 @@ export function ReviewDiagram({ number }: { number: number }) {
             </g>
           ))}
           {/* Side formulas */}
-          <text x="248" y="64" fill="var(--teal)">
+          <text x="224" y="64" fill="var(--teal)">
             ∠ADB &gt; ∠ACB (sees chord AB)
           </text>
-          <text x="248" y="90" fill="var(--teal)">
+          <text x="224" y="90" fill="var(--teal)">
             ∠BDC &gt; ∠BAC (sees chord BC)
           </text>
-          <text x="248" y="116" fill="var(--blue)">
+          <text x="224" y="116" fill="var(--blue)">
             ∠CBD &gt; ∠CAD, ∠ABD &gt; ∠ACD
           </text>
-          <text x="248" y="142" className="fig-note">
+          <text x="224" y="142" className="fig-note">
             + ∠DAB, ∠BCD each sum 2 old angles
           </text>
         </FigureShell>
@@ -820,6 +829,7 @@ export function ReviewDiagram({ number }: { number: number }) {
     case 18:
       return (
         <FigureShell
+          viewBox="0 0 450 190"
           label="Two-point diameter disk versus three-point circumdisk in minimum enclosing disk"
           caption="Left: the diameter disk of a and b already covers c, so 2 boundary points suffice. Right: moving c outside forces c into R, creating the 3-point circumdisk."
         >
@@ -842,20 +852,20 @@ export function ReviewDiagram({ number }: { number: number }) {
             |R| = 2 · diameter disk
           </text>
           {/* Right panel: 3-point circumdisk */}
-          <circle cx="315" cy="84" r="61" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="2.2" />
-          <circle cx="259" cy="108" r="4.5" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.3" />
-          <circle cx="371" cy="108" r="4.5" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.3" />
-          <circle cx="315" cy="23" r="4.8" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.3" />
-          <text x="248" y="112" textAnchor="end">
+          <circle cx="322" cy="84" r="61" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="2.2" />
+          <circle cx="266" cy="108" r="4.5" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.3" />
+          <circle cx="378" cy="108" r="4.5" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.3" />
+          <circle cx="322" cy="23" r="4.8" fill="var(--orange)" stroke="var(--surface)" strokeWidth="1.3" />
+          <text x="255" y="112" textAnchor="end">
             a
           </text>
-          <text x="382" y="112">
+          <text x="389" y="112">
             b
           </text>
-          <text x="326" y="25" fill="var(--orange)">
+          <text x="333" y="25" fill="var(--orange)">
             c (forced to R)
           </text>
-          <text x="315" y="176" textAnchor="middle" fill="var(--orange)">
+          <text x="322" y="176" textAnchor="middle" fill="var(--orange)">
             |R| = 3 · circumdisk
           </text>
         </FigureShell>
@@ -931,7 +941,7 @@ export function ReviewDiagram({ number }: { number: number }) {
           <text x="194" y="28">
             old face f
           </text>
-          <text x="374" y="144">
+          <text x="366" y="158" textAnchor="end">
             old face g
           </text>
           <text x="272" y="84" textAnchor="middle" fill="var(--teal)">
@@ -1027,30 +1037,31 @@ export function ReviewDiagram({ number }: { number: number }) {
     case 23:
       return (
         <FigureShell
+          viewBox="0 0 470 192"
           label="Three routing decisions at a centroid node v in centroid decomposition point location"
           caption="At centroid v, test its square and at most 4 child squares: outside v jumps into the parent component; inside a child jumps into that child's component; inside v only means v itself is the deepest cell."
         >
           {/* Centroid node v */}
-          <rect x="164" y="70" width="92" height="44" rx="9" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="2.2" />
-          <text x="210" y="96" textAnchor="middle" fill="var(--orange)">
+          <rect x="187" y="70" width="96" height="44" rx="9" fill="var(--orange-soft)" stroke="var(--orange)" strokeWidth="2.2" />
+          <text x="235" y="96" textAnchor="middle" fill="var(--orange)">
             centroid v
           </text>
           {/* Parent branch */}
-          <line x1="210" y1="70" x2="210" y2="38" stroke="var(--blue)" strokeWidth="2.2" />
-          <rect x="112" y="10" width="196" height="28" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" strokeWidth="1.4" />
-          <text x="210" y="28" textAnchor="middle" fill="var(--blue)">
+          <line x1="235" y1="70" x2="235" y2="38" stroke="var(--blue)" strokeWidth="2.2" />
+          <rect x="105" y="10" width="260" height="28" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" strokeWidth="1.4" />
+          <text x="235" y="28" textAnchor="middle" fill="var(--blue)">
             q ∉ box(v) → parent component
           </text>
           {/* Child branches */}
-          <line x1="184" y1="114" x2="112" y2="146" stroke="var(--teal)" strokeWidth="2.2" />
-          <line x1="236" y1="114" x2="308" y2="146" stroke="var(--ink)" strokeWidth="1.8" strokeDasharray="4 3" />
-          <rect x="18" y="146" width="188" height="32" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-          <text x="112" y="166" textAnchor="middle" fill="var(--teal)">
-            q ∈ child c → child component
+          <line x1="205" y1="114" x2="120" y2="146" stroke="var(--teal)" strokeWidth="2.2" />
+          <line x1="265" y1="114" x2="350" y2="146" stroke="var(--ink)" strokeWidth="1.8" strokeDasharray="4 3" />
+          <rect x="10" y="146" width="220" height="34" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+          <text x="120" y="167" textAnchor="middle" fill="var(--teal)">
+            q ∈ child c → child subtree
           </text>
-          <rect x="218" y="146" width="184" height="32" rx="6" fill="var(--surface-soft)" stroke="var(--ink)" strokeWidth="1.5" />
-          <text x="310" y="166" textAnchor="middle">
-            q ∈ v, misses children → return v
+          <rect x="242" y="146" width="218" height="34" rx="6" fill="var(--surface-soft)" stroke="var(--ink)" strokeWidth="1.5" />
+          <text x="351" y="167" textAnchor="middle">
+            q ∈ v only → return v
           </text>
         </FigureShell>
       )
