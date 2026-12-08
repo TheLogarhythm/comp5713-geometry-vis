@@ -234,18 +234,26 @@
   border-block: 1px solid var(--line);
 }
 .directory-tools .lecture-search {
-  flex: 1;
+  flex: 1 1 220px;
   max-width: 420px;
+  min-height: 40px;
+  padding: 0 11px;
 }
-.directory-tools input {
+.directory-tools .lecture-search input {
   width: 100%;
+}
+.directory-tools select {
+  min-height: 40px;
+  border-radius: 6px;
+  padding: 0 0.7rem;
+  font-size: 0.9rem;
 }
 .directory-tools select,
 .view-controls button,
 .key-step {
   border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 0.38rem 0.62rem;
+  border-radius: 6px;
+  padding: 0.38rem 0.65rem;
   background: var(--surface);
   color: var(--ink);
 }
@@ -559,18 +567,35 @@
 .exam-filter-check {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.86rem;
-  font-weight: 550;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.78rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 0.42rem 0.7rem;
+  border-radius: 6px;
   cursor: pointer;
+  user-select: none;
+  transition: border-color 0.14s, background-color 0.14s;
+}
+.exam-filter-check:hover {
+  border-color: var(--axis);
+  background: var(--hover);
+}
+.exam-filter-check:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal);
 }
 .exam-filter-check input {
-  accent-color: var(--blue);
+  width: 15px;
+  height: 15px;
+  flex: none;
+  accent-color: var(--teal);
   margin: 0;
 }
 .exam-takeaway {
